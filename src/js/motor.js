@@ -17,9 +17,18 @@ const Motor = (() => {
     return lib;
   })();
 
+  // Kapatılan belgeler ortak işçiyi kullanır; kapanma bitmeden yeni belge açılırsa pdf.js
+  // "worker is being destroyed" hatası veriyordu. Yeni açılış önceki kapanışları bekler.
+  let kapanis = Promise.resolve();
+  function birak(pdf) {
+    if (!pdf) return;
+    kapanis = Promise.all([kapanis, Promise.resolve().then(() => pdf.destroy()).catch(() => {})]);
+  }
+
   // sifreSor: (yanlisMi) => Promise<string|null>. null dönerse açma iptal edilir.
   async function ac(bytes, sifreSor) {
     await hazir;
+    await kapanis;
     const gorev = lib.getDocument({ data: bytes.slice(), isEvalSupported: false });
     let sifreli = false;
     gorev.onPassword = async (guncelle, neden) => {
@@ -33,5 +42,5 @@ const Motor = (() => {
     return pdf;
   }
 
-  return { hazir, ac, get lib() { return lib; } };
+  return { hazir, ac, birak, get lib() { return lib; } };
 })();

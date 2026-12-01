@@ -11,6 +11,7 @@ const G = {
   sagSekme: 'notlar',
   solAcik: depo.al('solAcik', true),
   sagAcik: depo.al('sagAcik', true),
+  altBoy: depo.al('altBoy', 0),
 };
 const bosArama = () => ({ q: '', sonuclar: [], aktif: -1, suruyor: false, kaydir: false });
 
@@ -48,17 +49,28 @@ function goruntuleCiz() {
     Uygulama.durum('');
     return;
   }
-  if (!b.pdf) {
-    tb.innerHTML = `<h1>Görüntüle</h1><span class="tsep"></span><span class="muted">${esc(b.ad)}</span><span class="tspace"></span>`;
-    $('#left').innerHTML = ''; $('#left')._imza = null;
-    $('#center').innerHTML = `<div class="vscroll"><div class="bos">${b.hata ? `<div class="ic hata">${ic('alert')}</div><b>${esc(b.hata)}</b><span>${esc(b.ad)}</span>` : `<div class="spin"></div><b>Açılıyor…</b><span>${esc(b.ad)}</span>`}</div></div>${seritHTML()}`;
+  if (!b.pdf || duzenEski(b)) {
+    // Belge açılırken düzen yerinde kalır: şerit altta, paneller soluk (önceden şerit bir an ortada görünüyordu)
+    const c = $('#center');
+    if (!$('#toolbar .atools')) tb.innerHTML = `<h1>Görüntüle</h1><span class="tsep"></span><span class="muted">${esc(b.ad)}</span><span class="tspace"></span>`;
+    c.classList.add('vsplit');
+    c.innerHTML = `<div class="vscroll"><div class="bos">${b.hata ? `<div class="ic hata">${ic('alert')}</div><b>${esc(b.hata)}</b><span>${esc(b.ad)}</span>` : `<div class="spin"></div><b>Açılıyor…</b><span>${esc(b.ad)}</span>`}</div></div>${seritHTML()}`;
     Seritler.bagla();
-    $('#insp').innerHTML = '';
+    if (b.hata) { $('#left').innerHTML = ''; $('#left')._imza = null; $('#insp').innerHTML = ''; }
+    ['#left', '#insp', '#toolbar'].forEach((s) => $(s).classList.toggle('bekliyor', !b.hata));
     G.kurulan = null;
+    altHizala();
     Uygulama.durum(`<span><b>${esc(b.ad)}</b></span>`);
-    if (!b.hata) belgeYukle(b).then(() => { if (b === Belgeler.etkin) { Uygulama.ciz(); Isaret.digerNotlariYukle(b); } }).catch(() => { if (b === Belgeler.etkin) Uygulama.ciz(); });
+    if (!b.hata) {
+      const eski = duzenEski(b);
+      duzenHazir(b).then(() => {
+        if (eski) { b.arama = bosArama(); if (b === Belgeler.etkin) G.arama = b.arama; }
+        if (b === Belgeler.etkin && D.arac === 'goruntule') { Uygulama.ciz(); Isaret.digerNotlariYukle(b); }
+      }).catch(() => { if (b === Belgeler.etkin) Uygulama.ciz(); });
+    }
     return;
   }
+  ['#left', '#insp', '#toolbar'].forEach((s) => $(s).classList.remove('bekliyor'));
 
   G.olcek = olcekHesapla(b);
   if (G.sayfa >= b.sayfaSayisi) G.sayfa = 0;
@@ -74,10 +86,13 @@ function goruntuleCiz() {
 }
 
 // Sağ paneldeki "Kaydet" bölümünün üst çizgisi, alttaki dosya şeridinin üst çizgisiyle aynı hizada olsun
+// Şerit kapatılınca Kaydet bölümü yerinde kalır (önceden bir miktar aşağı kayıyordu): açıkken ölçülen yükseklik saklanır.
 function altHizala() {
   const s = $('#center .fstrip'), f = $('#insp .foot');
   if (!f) return;
-  f.style.height = s && !s.classList.contains('closed') ? s.offsetHeight + 'px' : '';
+  if (!s) { f.style.height = ''; return; }
+  if (!s.classList.contains('closed') && s.offsetHeight > 60) { G.altBoy = s.offsetHeight; depo.yaz('altBoy', G.altBoy); }
+  f.style.height = G.altBoy ? G.altBoy + 'px' : '';
 }
 
 function aracCubugu(b) {
@@ -88,11 +103,12 @@ function aracCubugu(b) {
     <span class="sayac num"><input id="sayfaNo" value="${G.sayfa + 1}" aria-label="Sayfa"> / ${b.sayfaSayisi}</span>
     <button class="tb icon" data-act="sonrakiSayfa" title="Sonraki sayfa (PageDown)">${sag}</button>
     <span class="tsep"></span>
-    <div class="atools">${Isaret.ARACLAR.map((t) => `<button class="tb ${['hl', 'not'].includes(t[0]) ? '' : 'icon'} ${I.arac === t[0] ? 'on' : ''}" data-arac="${t[0]}" title="${t[1]} (${t[3]})">${ic(t[2])}${['hl', 'not'].includes(t[0]) ? t[1] : ''}</button>`).join('')}</div>
+    <div class="atools">${Isaret.ARACLAR.filter((t) => t[0] !== 'yakala').map((t) => `<button class="tb ${['hl', 'not'].includes(t[0]) ? '' : 'icon'} ${I.arac === t[0] ? 'on' : ''}" data-arac="${t[0]}" title="${t[1]} (${t[3]})">${ic(t[2])}${['hl', 'not'].includes(t[0]) ? t[1] : ''}</button>`).join('')}</div>
     <span class="tsep"></span>
     <div class="acolors ${renk ? '' : 'pasif'}" title="${renk ? 'Renk' : 'Renk seçmek için bir araç ya da işaret seçin'}">${Isaret.RENKLER.map((c) => `<button class="${renk === c[0] ? 'on' : ''}" data-renk="${c[0]}" title="${c[1]}" style="--c:${c[0]}"></button>`).join('')}</div>
     <span class="tspace"></span>
-    ${!G.sagAcik && b.isaretler.length ? `<button class="btn primary sm" data-act="kaydet" title="İşaretleri kaydet (Ctrl+S)">${ic('save')}Kaydet</button>` : ''}
+    ${!G.sagAcik && (b.isaretler.length || b.degisti) ? `<button class="btn primary sm" data-act="kaydet" title="İşaretleri kaydet (Ctrl+S)">${ic('save')}Kaydet</button>` : ''}
+    <button class="tb ${I.arac === 'yakala' ? 'on' : ''}" data-arac="yakala" title="Alan yakala (Y): bir alan çizin, panoya kopyalayın ya da PNG kaydedin">${ic('crop')}Yakala</button>
     <button class="tb icon" data-act="gorselKaydet" title="Bu sayfayı resim olarak kaydet">${ic('image')}</button>
     <div class="zoom"><button data-act="uzaklas" title="Uzaklaştır (Ctrl −)">${ic('minus')}</button><span class="num">%${yuzdeYaz()}</span><button data-act="yakinlas" title="Yakınlaştır (Ctrl +)">${ic('plus')}</button></div>
     <button class="tb icon ${G.sigdir ? 'on' : ''}" data-act="sigdir" title="Sayfa genişliğine sığdır (Ctrl 0)">${ic('fit')}</button>
@@ -101,7 +117,7 @@ function aracCubugu(b) {
 
 function durumCiz(b) {
   const at = Isaret.ARACLAR.find((t) => t[0] === Isaret.I.arac);
-  Uygulama.durum(`<span><b>${esc(b.ad)}</b></span><span>Sayfa <b class="num" id="durumSayfa">${G.sayfa + 1} / ${b.sayfaSayisi}</b></span><span class="num">${boyutYaz(b.boyut)}</span><span><b class="num">${b.isaretler.length}</b> işaret</span>${b.degisti ? '<span class="mod"><i></i>Kaydedilmemiş işaret</span>' : ''}<span class="ahint">${ic(at[2])}${at[4]}</span>`);
+  Uygulama.durum(`<span><b>${esc(b.ad)}</b></span><span>Sayfa <b class="num" id="durumSayfa">${G.sayfa + 1} / ${b.sayfaSayisi}</b></span><span class="num">${boyutYaz(b.boyut)}</span><span><b class="num">${b.isaretler.length}</b> işaret</span>${b.degisti ? '<span class="mod"><i></i>Kaydedilmemiş değişiklik</span>' : ''}<span class="ahint">${ic(at[2])}${at[4]}</span>`);
 }
 
 // ---- Sayfa alanı ----
@@ -226,11 +242,11 @@ function sayfaGostergesi() {
 // ---- Küçük resimler ----
 function kucuklerCiz(b) {
   const L = $('#left');
-  const imza = b.id + ':' + b.sayfaSayisi;
+  const imza = b.id + ':' + b.uygulanan; // sayfa düzeni değişince küçük resimler yeniden çizilir
   if (L._imza !== imza) {
     L._imza = imza;
     G.kucukGozlemci?.disconnect();
-    L.innerHTML = `<div class="ph lhead"><span>Sayfalar · ${b.sayfaSayisi}</span><button class="tb icon" data-act="solPanel" title="Sayfalar panelini gizle">${ic('chev').replace('<svg', '<svg style="transform:rotate(90deg)"')}</button></div><div class="thumbs">${b.boyutlar.map((d, i) => `<button class="thumb" data-goto="${i}"><span class="kres" style="aspect-ratio:${d.w}/${d.h}">${b.kucukler[i] ? `<img src="${b.kucukler[i]}" alt="">` : ''}</span><small><span>${i + 1}</span><i class="tnb"></i></small></button>`).join('')}</div>`;
+    L.innerHTML = `<div class="ph lhead"><span>Sayfalar · ${b.sayfaSayisi}</span><span class="row" style="gap:2px"><button class="tb sm lduz" data-arac-git="sayfalar" title="Sayfaları düzenle: sil, döndür, sırala">${ic('grid')}Düzenle</button><button class="tb icon" data-act="solPanel" title="Sayfalar panelini gizle">${ic('chev').replace('<svg', '<svg style="transform:rotate(90deg)"')}</button></span></div><div class="thumbs">${b.boyutlar.map((d, i) => `<button class="thumb" data-goto="${i}"><span class="kres" style="aspect-ratio:${d.w}/${d.h}">${b.kucukler[i] ? `<img src="${b.kucukler[i]}" alt="">` : ''}</span><small><span>${i + 1}</span><i class="tnb"></i></small></button>`).join('')}</div>`;
     G.kucukGozlemci = new IntersectionObserver((gs) => {
       for (const g of gs) {
         if (!g.isIntersecting) continue;
@@ -458,7 +474,7 @@ function kartHTML(b) {
   const n = b.isaretler.length;
   const resim = b.kapak ? `<img src="${b.kapak}" alt="">` : b.hata ? `<span class="khata">${ic('alert')}</span>` : '<span class="kbos"></span>';
   return `<button class="fcard ${Belgeler.etkin === b ? 'on' : ''}" data-belge="${b.id}" title="${esc(b.yol)}">${n ? `<i class="nb">${n}</i>` : ''}${b.degisti ? '<i class="kd" title="Kaydedilmemiş"></i>' : ''}
-    <span class="kres">${resim}</span><b>${esc(b.ad.replace(/\.pdf$/i, ''))}</b><small class="num">${b.sayfaSayisi ? b.sayfaSayisi + ' s. · ' : ''}${boyutYaz(b.boyut)}</small></button>`;
+    <span class="kres">${resim}</span><b>${esc(b.ad.replace(/\.pdf$/i, ''))}</b><small class="num">${b.duzen || b.sayfaSayisi ? (b.duzen?.length || b.sayfaSayisi) + ' s. · ' : ''}${boyutYaz(b.boyut)}</small></button>`;
 }
 function seritHTML() {
   if (!seritGorunur()) return '';
@@ -518,4 +534,4 @@ function dosyaDegistir(yon) {
   belgeAc(l[(i + yon + l.length) % l.length]);
 }
 
-const Goruntule = { ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };
+const Goruntule = { seritHTML, Seritler, ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };

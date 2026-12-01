@@ -20,6 +20,7 @@ const ARACLAR = [
   ['kalem', 'Kalem', 'pen', 'P', 'Serbestçe çizmek için sürükleyin'],
   ['kutu', 'Kutu', 'square', 'B', 'Çerçeve içine almak için sürükleyin'],
   ['yazi', 'Yazı', 'type', 'T', 'Sayfaya yazı eklemek için tıklayın'],
+  ['yakala', 'Alan yakala', 'crop', 'Y', 'Kopyalamak ya da resim olarak kaydetmek istediğiniz alanı çizin'],
 ];
 const RENKLER = [['#facc15', 'Sarı'], ['#4ade80', 'Yeşil'], ['#f472b6', 'Pembe'], ['#60a5fa', 'Mavi'], ['#e11d48', 'Kırmızı'], ['#111827', 'Siyah']];
 const TURLER = { hl: ['Vurgu', 'highlighter'], ul: ['Altı çizili', 'underline'], st: ['Üstü çizili', 'strike'], not: ['Not', 'note'], kalem: ['Kalem', 'pen'], kutu: ['Kutu', 'square'], yazi: ['Yazı', 'type'] };
@@ -42,22 +43,30 @@ const yeniId = () => Date.now().toString(36) + (++isaretSayaci).toString(36);
 const yazarAdi = () => depo.al('yazar', '') || 'Kullanıcı';
 
 // ---- Geri al / yinele ----
+// İşaretler ve sayfa düzeni tek yığında: Ctrl+Z hangi ekranda olursa olsun son işi geri alır.
+const anlik = (b) => JSON.stringify({ i: b.isaretler, d: b.duzen });
+function anliktanDon(b, s) {
+  const v = JSON.parse(s);
+  if (Array.isArray(v)) { b.isaretler = v; return; }
+  b.isaretler = v.i;
+  if (v.d) b.duzen = v.d;
+}
 function kayitNoktasi(b) {
-  b.geriAl.push(JSON.stringify(b.isaretler));
+  b.geriAl.push(anlik(b));
   if (b.geriAl.length > 60) b.geriAl.shift();
   b.ileriAl = [];
 }
 function geriAl(b = Belgeler.etkin) {
   if (!b?.geriAl.length) return;
-  b.ileriAl.push(JSON.stringify(b.isaretler));
-  b.isaretler = JSON.parse(b.geriAl.pop());
+  b.ileriAl.push(anlik(b));
+  anliktanDon(b, b.geriAl.pop());
   b.degisti = true; I.secili = null;
   Uygulama.ciz();
 }
 function ileriAl(b = Belgeler.etkin) {
   if (!b?.ileriAl.length) return;
-  b.geriAl.push(JSON.stringify(b.isaretler));
-  b.isaretler = JSON.parse(b.ileriAl.pop());
+  b.geriAl.push(anlik(b));
+  anliktanDon(b, b.ileriAl.pop());
   b.degisti = true; I.secili = null;
   Uygulama.ciz();
 }
@@ -172,6 +181,7 @@ function olaylariKur(kok) {
       return dikdortgenCiz(b, el, i, I.arac, P, e); // yazı yoksa (taranmış sayfa) dikdörtgen
     }
     if (I.arac === 'kutu') return dikdortgenCiz(b, el, i, 'kutu', P, e);
+    if (I.arac === 'yakala') return Yakala.basla(b, el, i, P, e);
     if (I.arac === 'kalem') return kalemCiz(b, el, i, P, e);
     if (I.arac === 'not' || I.arac === 'yazi') {
       e.preventDefault();
@@ -582,7 +592,7 @@ function icerikSarmala(pdfDoc, page) {
 
 async function pdfeYaz(b, mod) {
   const { PDFDocument, PDFName, PDFString, PDFHexString, pushGraphicsState, popGraphicsState, drawObject } = PDFLib;
-  await belgeYukle(b);
+  await duzenHazir(b); // sayfa düzeni değiştiyse önce o uygulanır; işaretler yeni sayfalara yazılır
   const pdfDoc = await PDFDocument.load(b.bytes, { updateMetadata: false });
   const ctx = pdfDoc.context;
   const sayfalar = [...new Set(b.isaretler.map((a) => a.sayfa))].sort((x, y) => x - y);
@@ -657,7 +667,8 @@ async function isaretleriAyikla(b) {
 async function isaretleriKaydet(b = Belgeler.etkin, mod = I.kayitModu) {
   if (!b) return;
   if (b.sifreli) return bildirim('Şifreli PDF’e işaret kaydedilemez. Şifresiz bir kopyasıyla çalışın.', { tur: 'hata' });
-  if (!b.isaretler.length) return bildirim('Kaydedilecek işaret yok.', { tur: 'bilgi' });
+  // İşaret yoksa da kaydedilebilir: işaretler silinmiş ya da yalnızca sayfalar değişmiş olabilir.
+  if (!b.isaretler.length && !b.degisti && duzenDuz(b)) return bildirim('Kaydedilecek değişiklik yok.', { tur: 'bilgi' });
   let bytes;
   try {
     Uygulama.mesgul('Kaydediliyor…');
@@ -669,7 +680,7 @@ async function isaretleriKaydet(b = Belgeler.etkin, mod = I.kayitModu) {
   const ad = mod === 'gom' ? b.ad.replace(/\.pdf$/i, '') + '_son.pdf' : b.ad;
   const sonuc = await dosyaKaydet(bytes, ad, 'pdf');
   if (sonuc == null) return;
-  if (mod === 'duzen') b.degisti = false;
+  if (mod === 'duzen' || !b.isaretler.length) b.degisti = false;
   Uygulama.ciz();
   bildirim(`Kaydedildi: ${sonuc}`);
 }
@@ -692,7 +703,8 @@ async function excelAktar() {
 
 const Isaret = {
   I, ARACLAR, RENKLER, TURLER, olaylariKur, cubukKur, cubukGizle, katmanCiz, tumKatmanlariCiz, panelNotlar, panelAlt,
-  geriAl, ileriAl, isaretSil, secimdenIsaret, isaretleriKaydet, excelAktar, digerNotlariYukle,
+  gomuluBaytlar: (b) => pdfeYaz(b, 'gom'), // Alan yakala: işaretleri resme katmak için
+  geriAl, ileriAl, kayitNoktasi, anlik, isaretSil, secimdenIsaret, isaretleriKaydet, excelAktar, digerNotlariYukle,
   yaziBoyutu(adim, deger) {
     const b = Belgeler.etkin, a = b?.isaretler.find((x) => x.id === I.secili && x.tur === 'yazi');
     if (!a) return;

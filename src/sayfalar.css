@@ -1,0 +1,42 @@
+/* ---- Sayfalar aracı ---- */
+.pgrid{position:relative;overflow:auto;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:18px 14px;padding:22px 24px 40px;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.pkart{position:relative;width:178px;padding:12px 10px 8px;border-radius:12px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;user-select:none;transition:background .12s,border-color .12s,opacity .12s}
+.pkart:hover{background:var(--panel)}
+.pkart.sec{border-color:var(--accent);background:var(--accent-soft)}
+.pkart.tasiniyor{opacity:.45}
+.pcer{position:relative;display:block;transition:width .25s,height .25s}
+.pres{position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.22),0 0 0 1px rgba(15,23,42,.06);transition:transform .28s cubic-bezier(.3,.7,.3,1),width .25s,height .25s;overflow:hidden}
+.pres img{width:100%;height:100%;display:block}
+.pcb{position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);background:var(--panel);display:grid;place-items:center;z-index:2;color:#fff}
+.pkart.sec .pcb{background:var(--accent);border-color:var(--accent)}
+.pcb svg.i{width:14px;height:14px;stroke-width:2.6}
+.phov{position:absolute;right:8px;top:8px;display:none;gap:4px;z-index:2}
+.pkart:hover .phov{display:flex}
+.pgrid.kilitli .phov{display:none!important}
+.phov button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.phov button:hover{color:var(--accent-ink);border-color:var(--accent)}
+.phov button.del:hover{color:var(--danger);border-color:var(--danger)}
+.phov svg.i{width:15px;height:15px}
+.plbl{font-size:12px;font-weight:650;color:var(--ink-2);display:flex;align-items:center;gap:2px}
+.pflag{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;background:#c2410c;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(194,65,12,.35)}
+.pflag svg.i{width:13px;height:13px}
+.pkart.bosk .pres{outline:2px dashed #ea580c;outline-offset:3px}
+.pcizgi{display:none;position:absolute;width:4px;border-radius:2px;background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25);pointer-events:none;z-index:3}
+.fname{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;margin-bottom:8px;min-height:20px}
+.kv.ksy dd{display:flex;gap:4px;justify-content:flex-end}
+.kv.ksy kbd{color:var(--ink-2);border-color:var(--line);background:var(--panel-2)}
+.tb .num{font-variant-numeric:tabular-nums}
+.tb.sm.lduz{height:26px;font-size:11.5px;padding:0 7px;color:var(--accent-ink)}
+.tb.sm.lduz svg.i{width:14px;height:14px}
+/* Belge açılırken önceki paneller soluk ve tıklanamaz kalır: düzen yerinden oynamaz */
+.bekliyor{opacity:.45;pointer-events:none;transition:opacity .15s}
+
+/* ---- Alan yakala ---- */
+.pages.arac-yakala .alayer{pointer-events:auto;cursor:crosshair}
+.ykutu{position:absolute;z-index:6;border:2px dashed #f59e0b;background:rgba(245,158,11,.08);box-shadow:0 0 0 9999px rgba(15,23,42,.28);pointer-events:none}
+.ymenu{position:fixed;z-index:60;display:flex;gap:6px;align-items:center;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.25)}
+.ymenu .btn.sm{height:32px}
+
+/* Şerit kartı: yan sayfanın küçük resmi kırpılmasın (A4 dikeyde fark görünmez) */
+.fcard .kres img{object-fit:contain;object-position:center}

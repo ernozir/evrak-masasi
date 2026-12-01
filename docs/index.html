@@ -343,6 +343,12 @@ svg.an.pen.sel{outline:none}.an.pen.sel path{stroke-width:3.4}
   z-index:0;
 }
 
+/* Döndürülmüş sayfa: pdf.js yazı parçalarını sayfanın dönmemiş hâline göre dizer, katmanı döndürür
+   (pdf_viewer.css'teki [data-main-rotation] kuralları). Bu kurallar eksikti: yan sayfada seçim ve işaretleme olmuyordu. */
+.textLayer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.textLayer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.textLayer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+
 .textLayer.highlighting{
     touch-action:none;
   }
@@ -689,6 +695,50 @@ a.bag:hover{background:rgba(37,99,235,.12);box-shadow:0 0 0 1px rgba(37,99,235,.
 /* Seçili vurgu/kutu: çerçeve yalnızca işaretin parçalarına çizilir. Sıfır boyutlu grup kutusu çerçeve almasın
    (yoksa sayfanın sol üst köşesinde küçük bir kare görünüyordu) */
 .an.grp.sel{outline:none}
+
+/* ==== sayfalar.css ==== */
+/* ---- Sayfalar aracı ---- */
+.pgrid{position:relative;overflow:auto;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:18px 14px;padding:22px 24px 40px;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.pkart{position:relative;width:178px;padding:12px 10px 8px;border-radius:12px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;user-select:none;transition:background .12s,border-color .12s,opacity .12s}
+.pkart:hover{background:var(--panel)}
+.pkart.sec{border-color:var(--accent);background:var(--accent-soft)}
+.pkart.tasiniyor{opacity:.45}
+.pcer{position:relative;display:block;transition:width .25s,height .25s}
+.pres{position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.22),0 0 0 1px rgba(15,23,42,.06);transition:transform .28s cubic-bezier(.3,.7,.3,1),width .25s,height .25s;overflow:hidden}
+.pres img{width:100%;height:100%;display:block}
+.pcb{position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);background:var(--panel);display:grid;place-items:center;z-index:2;color:#fff}
+.pkart.sec .pcb{background:var(--accent);border-color:var(--accent)}
+.pcb svg.i{width:14px;height:14px;stroke-width:2.6}
+.phov{position:absolute;right:8px;top:8px;display:none;gap:4px;z-index:2}
+.pkart:hover .phov{display:flex}
+.pgrid.kilitli .phov{display:none!important}
+.phov button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.phov button:hover{color:var(--accent-ink);border-color:var(--accent)}
+.phov button.del:hover{color:var(--danger);border-color:var(--danger)}
+.phov svg.i{width:15px;height:15px}
+.plbl{font-size:12px;font-weight:650;color:var(--ink-2);display:flex;align-items:center;gap:2px}
+.pflag{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;background:#c2410c;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(194,65,12,.35)}
+.pflag svg.i{width:13px;height:13px}
+.pkart.bosk .pres{outline:2px dashed #ea580c;outline-offset:3px}
+.pcizgi{display:none;position:absolute;width:4px;border-radius:2px;background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25);pointer-events:none;z-index:3}
+.fname{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;margin-bottom:8px;min-height:20px}
+.kv.ksy dd{display:flex;gap:4px;justify-content:flex-end}
+.kv.ksy kbd{color:var(--ink-2);border-color:var(--line);background:var(--panel-2)}
+.tb .num{font-variant-numeric:tabular-nums}
+.tb.sm.lduz{height:26px;font-size:11.5px;padding:0 7px;color:var(--accent-ink)}
+.tb.sm.lduz svg.i{width:14px;height:14px}
+/* Belge açılırken önceki paneller soluk ve tıklanamaz kalır: düzen yerinden oynamaz */
+.bekliyor{opacity:.45;pointer-events:none;transition:opacity .15s}
+
+/* ---- Alan yakala ---- */
+.pages.arac-yakala .alayer{pointer-events:auto;cursor:crosshair}
+.ykutu{position:absolute;z-index:6;border:2px dashed #f59e0b;background:rgba(245,158,11,.08);box-shadow:0 0 0 9999px rgba(15,23,42,.28);pointer-events:none}
+.ymenu{position:fixed;z-index:60;display:flex;gap:6px;align-items:center;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.25)}
+.ymenu .btn.sm{height:32px}
+
+/* Şerit kartı: yan sayfanın küçük resmi kırpılmasın (A4 dikeyde fark görünmez) */
+.fcard .kres img{object-fit:contain;object-position:center}
 
 </style>
 </head>
@@ -1059,9 +1109,18 @@ const Motor = (() => {
     return lib;
   })();
 
+  // Kapatılan belgeler ortak işçiyi kullanır; kapanma bitmeden yeni belge açılırsa pdf.js
+  // "worker is being destroyed" hatası veriyordu. Yeni açılış önceki kapanışları bekler.
+  let kapanis = Promise.resolve();
+  function birak(pdf) {
+    if (!pdf) return;
+    kapanis = Promise.all([kapanis, Promise.resolve().then(() => pdf.destroy()).catch(() => {})]);
+  }
+
   // sifreSor: (yanlisMi) => Promise<string|null>. null dönerse açma iptal edilir.
   async function ac(bytes, sifreSor) {
     await hazir;
+    await kapanis;
     const gorev = lib.getDocument({ data: bytes.slice(), isEvalSupported: false });
     let sifreli = false;
     gorev.onPassword = async (guncelle, neden) => {
@@ -1075,7 +1134,7 @@ const Motor = (() => {
     return pdf;
   }
 
-  return { hazir, ac, get lib() { return lib; } };
+  return { hazir, ac, birak, get lib() { return lib; } };
 })();
 </script>
 <script>/* ==== yazikatmani.js ==== */
@@ -1255,6 +1314,9 @@ function belgeOlustur(dosya) {
     id: ++belgeSayaci, ad: dosya.name, yol: dosya.webkitRelativePath || dosya._yol || dosya.name, boyut: dosya.size, dosya,
     bytes: null, pdf: null, sayfaSayisi: null, boyutlar: null, kapak: null, kucukler: [], metinler: [],
     isaretler: [], digerNotlar: null, degisti: false, sifreli: false, hata: null, geriAl: [], ileriAl: [], yukleniyor: null,
+    // Sayfa düzeni (Sayfalar aracı): kaynak = ilk açılıştaki baytlar (işaretler ayıklanmış),
+    // duzen = [{k: kaynaktaki sayfa, r: ek dönüş}], uygulanan = bytes/pdf'in hangi düzene göre kurulduğu.
+    kaynak: null, duzen: null, uygulanan: null, kboyut: null, kres: [], bos: {},
   };
 }
 
@@ -1286,17 +1348,26 @@ async function kaydedilmemisOnay(liste) {
   const kirli = liste.filter((b) => b.degisti);
   if (!kirli.length) return true;
   const r = await pencere({
-    baslik: 'Kaydedilmemiş işaretler var',
-    icerik: `<p>${kirli.length === 1 ? `<b>${esc(kirli[0].ad)}</b> dosyasında` : `<b>${kirli.length} dosyada</b>`} kaydedilmemiş işaret var. Devam ederseniz kaybolur.</p>`,
+    baslik: 'Kaydedilmemiş değişiklikler var',
+    icerik: `<p>${kirli.length === 1 ? `<b>${esc(kirli[0].ad)}</b> dosyasında` : `<b>${kirli.length} dosyada</b>`} kaydedilmemiş değişiklik var (işaret ya da sayfa düzeni). Devam ederseniz kaybolur.</p>`,
     dugmeler: [{ yazi: 'Vazgeç', deger: false }, { yazi: 'Kaydetmeden devam et', tehlike: true, birincil: true, deger: true }],
   });
   return !!r;
 }
 
 function belgeBosalt(b) {
-  try { b.pdf?.destroy(); } catch { /* */ }
+  Motor.birak(b.pdf);
   b.pdf = null;
 }
+// Sayfa düzeni ilk açılıştaki gibi mi (silinen, taşınan, döndürülen sayfa yok)?
+function duzenDuz(b) {
+  return !b.duzen || (b.duzen.length === b.kboyut.length && b.duzen.every((d, i) => d.k === i && !(d.r % 360)));
+}
+// Etkin olmayan belgenin baytları bellekten bırakılabilir mi? (sonra dosyadan yeniden okunur)
+function baytBirakilabilir(b) {
+  return !b.degisti && !b.isaretler.length && duzenDuz(b);
+}
+function baytBirak(b) { b.bytes = null; b.kaynak = null; }
 
 // Belgeyi pdf.js ile açar; sayfa ölçülerini ve önceki Evrak Masası işaretlerini hazırlar.
 function belgeYukle(b) {
@@ -1306,6 +1377,7 @@ function belgeYukle(b) {
     try {
       if (!b.bytes) b.bytes = new Uint8Array(await b.dosya.arrayBuffer());
       if (!b.ayiklandi) { b.ayiklandi = true; await isaretleriAyikla(b); }
+      if (!b.kaynak) b.kaynak = b.bytes;
       const pdf = await Motor.ac(b.bytes, (yanlis) => sifreSor(b, yanlis));
       b.sifreli = pdf._sifreli;
       if (!b.boyutlar) {
@@ -1316,6 +1388,11 @@ function belgeYukle(b) {
         }
       }
       b.sayfaSayisi = pdf.numPages;
+      if (!b.duzen) { // ilk açılış: düzen = kaynaktaki sıra
+        b.kboyut = b.boyutlar.map((d) => ({ ...d }));
+        b.duzen = b.boyutlar.map((_, k) => ({ k, r: 0 }));
+        b.uygulanan = JSON.stringify(b.duzen);
+      }
       b.pdf = pdf;
       b.hata = null;
       return pdf;
@@ -1341,12 +1418,73 @@ async function sifreSor(b, yanlis) {
   });
 }
 
+// ---- Sayfa düzenini uygulama ----
+// Düzen değiştiyse kaynak baytlardan yeni PDF kurulur (pdf-lib, aynı belge içinde: yer imleri, form
+// alanları ve belge bilgileri korunur) ve pdf.js'te yeniden açılır. Düzen değişmediyse hiçbir şey yapmaz.
+function duzenEski(b) { return !!b.duzen && b.uygulanan !== JSON.stringify(b.duzen); }
+async function duzenHazir(b) {
+  if (!duzenEski(b)) return belgeYukle(b);
+  if (b._uyguluyor) return b._uyguluyor;
+  b._uyguluyor = (async () => {
+    const anahtar = JSON.stringify(b.duzen);
+    const bytes = duzenDuz(b) ? b.kaynak : await duzenBaytlari(b.kaynak, b.duzen);
+    belgeBosalt(b);
+    Object.assign(b, { bytes, uygulanan: anahtar, boyutlar: null, metinler: [], kucukler: [], kapak: null, _kapakIstendi: false, digerNotlar: null, arama: null });
+    return belgeYukle(b);
+  })();
+  try { return await b._uyguluyor; } finally { b._uyguluyor = null; }
+}
+
+async function duzenBaytlari(kaynak, duzen) {
+  const { PDFDocument, degrees } = PDFLib;
+  const doc = await PDFDocument.load(kaynak, { updateMetadata: false });
+  const sayfalar = doc.getPages();
+  const istenen = duzen.map((d) => d.k);
+  let simdiki = sayfalar.map((_, k) => k);
+  // 1) Silinenler (sondan başa)
+  for (let i = simdiki.length - 1; i >= 0; i--) if (!istenen.includes(simdiki[i])) { doc.removePage(i); simdiki.splice(i, 1); }
+  // 2) Sıra: her yere istenen sayfa getirilir
+  istenen.forEach((k, i) => {
+    const j = simdiki.indexOf(k);
+    if (j === i) return;
+    doc.removePage(j); simdiki.splice(j, 1);
+    doc.insertPage(i, sayfalar[k]); simdiki.splice(i, 0, k);
+  });
+  // 3) Dönüş: kaynaktaki açıya eklenir (yalnızca sayfanın yönü değişir; içerik yeniden çizilmez)
+  duzen.forEach((d) => {
+    if (!(d.r % 360)) return;
+    const s = sayfalar[d.k];
+    s.setRotation(degrees((((s.getRotation().angle + d.r) % 360) + 360) % 360));
+  });
+  artiklariAt(doc);
+  return doc.save({ useObjectStreams: false });
+}
+
+// Silinen sayfaların artık nesnelerini atar: pdf-lib kendisi atmıyor, dosya küçülmüyordu.
+// Belgenin kökünden ulaşılabilen nesneler işaretlenir, gerisi silinir.
+function artiklariAt(doc) {
+  const { PDFRef, PDFDict, PDFArray, PDFStream } = PDFLib;
+  const ctx = doc.context, gorulen = new Set(), yigin = [];
+  const t = ctx.trailerInfo;
+  [t.Root, t.Info, t.Encrypt, t.ID].forEach((o) => o && yigin.push(o));
+  while (yigin.length) {
+    let o = yigin.pop();
+    if (o instanceof PDFRef) { if (gorulen.has(o.tag)) continue; gorulen.add(o.tag); o = ctx.lookup(o); if (!o) continue; }
+    if (o instanceof PDFStream) o = o.dict;
+    if (o instanceof PDFDict) for (const [, v] of o.entries()) yigin.push(v);
+    else if (o instanceof PDFArray) for (const v of o.asArray()) yigin.push(v);
+  }
+  for (const [ref] of ctx.enumerateIndirectObjects()) if (!gorulen.has(ref.tag)) ctx.delete(ref);
+}
+
 // Sayfayı küçük resim olarak çizer (JPEG adresi döner). genislik: CSS pikseli.
-async function sayfaResmi(b, i, genislik) {
+// donus verilirse sayfa o açıyla çizilir (Sayfalar aracı kaynaktaki yönüyle çizip CSS ile döndürür).
+async function sayfaResmi(b, i, genislik, donus = null) {
   const pdf = await belgeYukle(b);
   const sayfa = await pdf.getPage(i + 1);
-  const vp1 = sayfa.getViewport({ scale: 1 });
-  const vp = sayfa.getViewport({ scale: (genislik * 2) / vp1.width });
+  const rotation = donus == null ? sayfa.rotate : donus;
+  const vp1 = sayfa.getViewport({ scale: 1, rotation });
+  const vp = sayfa.getViewport({ scale: (genislik * 2) / vp1.width, rotation });
   const c = document.createElement('canvas');
   c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
   const ctx = c.getContext('2d');
@@ -1370,7 +1508,7 @@ function kapakHazirla(b) {
   kuyruga(async () => {
     try {
       b.kapak = await sayfaResmi(b, 0, 64);
-      if (b !== Belgeler.etkin && !b.degisti) { belgeBosalt(b); if (!b.isaretler.length) b.bytes = null; }
+      if (b !== Belgeler.etkin && !b.degisti) { belgeBosalt(b); if (baytBirakilabilir(b)) baytBirak(b); }
     } catch { /* hata b.hata'da */ }
     Seritler.kartYenile(b);
   });
@@ -1396,6 +1534,16 @@ function dosyaSec({ klasor = false } = {}) {
 }
 
 // ---- Sürükle-bırak (dosya ve klasör) ----
+// Klasör tutamacının içindeki bütün dosyalar (alt klasörler dahil)
+async function tutamacOku(klasor, yol) {
+  const sonuc = [];
+  for await (const h of klasor.values()) {
+    if (h.kind === 'file') { const f = await h.getFile(); f._yol = yol + f.name; sonuc.push(f); }
+    else if (h.kind === 'directory') sonuc.push(...(await tutamacOku(h, yol + h.name + '/')));
+  }
+  return sonuc;
+}
+
 async function girdiOku(giris, yol = '') {
   if (giris.isFile) {
     return new Promise((coz) => giris.file((f) => { f._yol = yol + f.name; coz([f]); }, () => coz([])));
@@ -1421,15 +1569,34 @@ function birakmaKur() {
   addEventListener('dragenter', (e) => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; sayac++; kaplama.classList.add('on'); });
   addEventListener('dragleave', () => { if (--sayac <= 0) { sayac = 0; kaplama.classList.remove('on'); } });
   addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+  // Bırakılan klasörün içi önce tarayıcının dosya erişim yöntemiyle (getAsFileSystemHandle) okunur.
+  // Eski yöntem (webkitGetAsEntry → readEntries), çift tıklanan file:// sayfasında Chrome'da
+  // "EncodingError" verip boş dönüyordu: klasör bırakınca "Dosya seçilmedi" uyarısı çıkıyordu.
   addEventListener('drop', async (e) => {
     if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
     e.preventDefault(); sayac = 0; kaplama.classList.remove('on');
-    const girisler = [...e.dataTransfer.items].map((it) => it.webkitGetAsEntry?.()).filter(Boolean);
-    const klasorGiris = girisler.find((g) => g.isDirectory);
-    let dosyalar = [];
-    if (girisler.length) for (const g of girisler) dosyalar.push(...(await girdiOku(g)));
-    else dosyalar = [...e.dataTransfer.files];
-    if (klasorGiris) dosyalariEkle(dosyalar, { klasor: klasorGiris.name, degistir: true });
+    // DataTransfer ilk await'ten sonra boşalır: her şey şimdi alınır
+    const ogeler = [...e.dataTransfer.items].filter((it) => it.kind === 'file');
+    const tutamacSozleri = ogeler.map((it) => { try { return it.getAsFileSystemHandle?.() || null; } catch { return null; } });
+    const girisler = ogeler.map((it) => it.webkitGetAsEntry?.()).filter(Boolean);
+    const duzDosyalar = [...e.dataTransfer.files];
+    let dosyalar = [], klasorAdi = null;
+    const tutamaclar = (await Promise.all(tutamacSozleri.map((p) => p && p.catch(() => null)))).filter(Boolean);
+    try {
+      for (const h of tutamaclar) {
+        if (h.kind === 'directory') { klasorAdi ??= h.name; dosyalar.push(...(await tutamacOku(h, h.name + '/'))); }
+        else { const f = await h.getFile(); f._yol = f.name; dosyalar.push(f); }
+      }
+    } catch (er) { console.warn('Klasör tutamaçla okunamadı, eski yönteme geçiliyor:', er); dosyalar = []; }
+    if (!dosyalar.length && girisler.length) { // tutamaç desteklenmiyorsa eski yöntem
+      klasorAdi = girisler.find((g) => g.isDirectory)?.name || null;
+      for (const g of girisler) dosyalar.push(...(await girdiOku(g)));
+    }
+    if (!dosyalar.length && !klasorAdi) dosyalar = duzDosyalar;
+    if (!dosyalar.length && klasorAdi) {
+      return bildirim(`“${klasorAdi}” klasörü okunamadı. Başlangıç ekranındaki “Klasör aç” düğmesiyle açabilirsiniz.`, { tur: 'hata' });
+    }
+    if (klasorAdi) dosyalariEkle(dosyalar, { klasor: klasorAdi, degistir: true });
     else dosyalariEkle(dosyalar, { degistir: false });
   });
 }
@@ -1457,6 +1624,7 @@ const ARACLAR = [
   ['kalem', 'Kalem', 'pen', 'P', 'Serbestçe çizmek için sürükleyin'],
   ['kutu', 'Kutu', 'square', 'B', 'Çerçeve içine almak için sürükleyin'],
   ['yazi', 'Yazı', 'type', 'T', 'Sayfaya yazı eklemek için tıklayın'],
+  ['yakala', 'Alan yakala', 'crop', 'Y', 'Kopyalamak ya da resim olarak kaydetmek istediğiniz alanı çizin'],
 ];
 const RENKLER = [['#facc15', 'Sarı'], ['#4ade80', 'Yeşil'], ['#f472b6', 'Pembe'], ['#60a5fa', 'Mavi'], ['#e11d48', 'Kırmızı'], ['#111827', 'Siyah']];
 const TURLER = { hl: ['Vurgu', 'highlighter'], ul: ['Altı çizili', 'underline'], st: ['Üstü çizili', 'strike'], not: ['Not', 'note'], kalem: ['Kalem', 'pen'], kutu: ['Kutu', 'square'], yazi: ['Yazı', 'type'] };
@@ -1479,22 +1647,30 @@ const yeniId = () => Date.now().toString(36) + (++isaretSayaci).toString(36);
 const yazarAdi = () => depo.al('yazar', '') || 'Kullanıcı';
 
 // ---- Geri al / yinele ----
+// İşaretler ve sayfa düzeni tek yığında: Ctrl+Z hangi ekranda olursa olsun son işi geri alır.
+const anlik = (b) => JSON.stringify({ i: b.isaretler, d: b.duzen });
+function anliktanDon(b, s) {
+  const v = JSON.parse(s);
+  if (Array.isArray(v)) { b.isaretler = v; return; }
+  b.isaretler = v.i;
+  if (v.d) b.duzen = v.d;
+}
 function kayitNoktasi(b) {
-  b.geriAl.push(JSON.stringify(b.isaretler));
+  b.geriAl.push(anlik(b));
   if (b.geriAl.length > 60) b.geriAl.shift();
   b.ileriAl = [];
 }
 function geriAl(b = Belgeler.etkin) {
   if (!b?.geriAl.length) return;
-  b.ileriAl.push(JSON.stringify(b.isaretler));
-  b.isaretler = JSON.parse(b.geriAl.pop());
+  b.ileriAl.push(anlik(b));
+  anliktanDon(b, b.geriAl.pop());
   b.degisti = true; I.secili = null;
   Uygulama.ciz();
 }
 function ileriAl(b = Belgeler.etkin) {
   if (!b?.ileriAl.length) return;
-  b.geriAl.push(JSON.stringify(b.isaretler));
-  b.isaretler = JSON.parse(b.ileriAl.pop());
+  b.geriAl.push(anlik(b));
+  anliktanDon(b, b.ileriAl.pop());
   b.degisti = true; I.secili = null;
   Uygulama.ciz();
 }
@@ -1609,6 +1785,7 @@ function olaylariKur(kok) {
       return dikdortgenCiz(b, el, i, I.arac, P, e); // yazı yoksa (taranmış sayfa) dikdörtgen
     }
     if (I.arac === 'kutu') return dikdortgenCiz(b, el, i, 'kutu', P, e);
+    if (I.arac === 'yakala') return Yakala.basla(b, el, i, P, e);
     if (I.arac === 'kalem') return kalemCiz(b, el, i, P, e);
     if (I.arac === 'not' || I.arac === 'yazi') {
       e.preventDefault();
@@ -2019,7 +2196,7 @@ function icerikSarmala(pdfDoc, page) {
 
 async function pdfeYaz(b, mod) {
   const { PDFDocument, PDFName, PDFString, PDFHexString, pushGraphicsState, popGraphicsState, drawObject } = PDFLib;
-  await belgeYukle(b);
+  await duzenHazir(b); // sayfa düzeni değiştiyse önce o uygulanır; işaretler yeni sayfalara yazılır
   const pdfDoc = await PDFDocument.load(b.bytes, { updateMetadata: false });
   const ctx = pdfDoc.context;
   const sayfalar = [...new Set(b.isaretler.map((a) => a.sayfa))].sort((x, y) => x - y);
@@ -2094,7 +2271,8 @@ async function isaretleriAyikla(b) {
 async function isaretleriKaydet(b = Belgeler.etkin, mod = I.kayitModu) {
   if (!b) return;
   if (b.sifreli) return bildirim('Şifreli PDF’e işaret kaydedilemez. Şifresiz bir kopyasıyla çalışın.', { tur: 'hata' });
-  if (!b.isaretler.length) return bildirim('Kaydedilecek işaret yok.', { tur: 'bilgi' });
+  // İşaret yoksa da kaydedilebilir: işaretler silinmiş ya da yalnızca sayfalar değişmiş olabilir.
+  if (!b.isaretler.length && !b.degisti && duzenDuz(b)) return bildirim('Kaydedilecek değişiklik yok.', { tur: 'bilgi' });
   let bytes;
   try {
     Uygulama.mesgul('Kaydediliyor…');
@@ -2106,7 +2284,7 @@ async function isaretleriKaydet(b = Belgeler.etkin, mod = I.kayitModu) {
   const ad = mod === 'gom' ? b.ad.replace(/\.pdf$/i, '') + '_son.pdf' : b.ad;
   const sonuc = await dosyaKaydet(bytes, ad, 'pdf');
   if (sonuc == null) return;
-  if (mod === 'duzen') b.degisti = false;
+  if (mod === 'duzen' || !b.isaretler.length) b.degisti = false;
   Uygulama.ciz();
   bildirim(`Kaydedildi: ${sonuc}`);
 }
@@ -2129,7 +2307,8 @@ async function excelAktar() {
 
 const Isaret = {
   I, ARACLAR, RENKLER, TURLER, olaylariKur, cubukKur, cubukGizle, katmanCiz, tumKatmanlariCiz, panelNotlar, panelAlt,
-  geriAl, ileriAl, isaretSil, secimdenIsaret, isaretleriKaydet, excelAktar, digerNotlariYukle,
+  gomuluBaytlar: (b) => pdfeYaz(b, 'gom'), // Alan yakala: işaretleri resme katmak için
+  geriAl, ileriAl, kayitNoktasi, anlik, isaretSil, secimdenIsaret, isaretleriKaydet, excelAktar, digerNotlariYukle,
   yaziBoyutu(adim, deger) {
     const b = Belgeler.etkin, a = b?.isaretler.find((x) => x.id === I.secili && x.tur === 'yazi');
     if (!a) return;
@@ -2180,6 +2359,7 @@ const G = {
   sagSekme: 'notlar',
   solAcik: depo.al('solAcik', true),
   sagAcik: depo.al('sagAcik', true),
+  altBoy: depo.al('altBoy', 0),
 };
 const bosArama = () => ({ q: '', sonuclar: [], aktif: -1, suruyor: false, kaydir: false });
 
@@ -2217,17 +2397,28 @@ function goruntuleCiz() {
     Uygulama.durum('');
     return;
   }
-  if (!b.pdf) {
-    tb.innerHTML = `<h1>Görüntüle</h1><span class="tsep"></span><span class="muted">${esc(b.ad)}</span><span class="tspace"></span>`;
-    $('#left').innerHTML = ''; $('#left')._imza = null;
-    $('#center').innerHTML = `<div class="vscroll"><div class="bos">${b.hata ? `<div class="ic hata">${ic('alert')}</div><b>${esc(b.hata)}</b><span>${esc(b.ad)}</span>` : `<div class="spin"></div><b>Açılıyor…</b><span>${esc(b.ad)}</span>`}</div></div>${seritHTML()}`;
+  if (!b.pdf || duzenEski(b)) {
+    // Belge açılırken düzen yerinde kalır: şerit altta, paneller soluk (önceden şerit bir an ortada görünüyordu)
+    const c = $('#center');
+    if (!$('#toolbar .atools')) tb.innerHTML = `<h1>Görüntüle</h1><span class="tsep"></span><span class="muted">${esc(b.ad)}</span><span class="tspace"></span>`;
+    c.classList.add('vsplit');
+    c.innerHTML = `<div class="vscroll"><div class="bos">${b.hata ? `<div class="ic hata">${ic('alert')}</div><b>${esc(b.hata)}</b><span>${esc(b.ad)}</span>` : `<div class="spin"></div><b>Açılıyor…</b><span>${esc(b.ad)}</span>`}</div></div>${seritHTML()}`;
     Seritler.bagla();
-    $('#insp').innerHTML = '';
+    if (b.hata) { $('#left').innerHTML = ''; $('#left')._imza = null; $('#insp').innerHTML = ''; }
+    ['#left', '#insp', '#toolbar'].forEach((s) => $(s).classList.toggle('bekliyor', !b.hata));
     G.kurulan = null;
+    altHizala();
     Uygulama.durum(`<span><b>${esc(b.ad)}</b></span>`);
-    if (!b.hata) belgeYukle(b).then(() => { if (b === Belgeler.etkin) { Uygulama.ciz(); Isaret.digerNotlariYukle(b); } }).catch(() => { if (b === Belgeler.etkin) Uygulama.ciz(); });
+    if (!b.hata) {
+      const eski = duzenEski(b);
+      duzenHazir(b).then(() => {
+        if (eski) { b.arama = bosArama(); if (b === Belgeler.etkin) G.arama = b.arama; }
+        if (b === Belgeler.etkin && D.arac === 'goruntule') { Uygulama.ciz(); Isaret.digerNotlariYukle(b); }
+      }).catch(() => { if (b === Belgeler.etkin) Uygulama.ciz(); });
+    }
     return;
   }
+  ['#left', '#insp', '#toolbar'].forEach((s) => $(s).classList.remove('bekliyor'));
 
   G.olcek = olcekHesapla(b);
   if (G.sayfa >= b.sayfaSayisi) G.sayfa = 0;
@@ -2243,10 +2434,13 @@ function goruntuleCiz() {
 }
 
 // Sağ paneldeki "Kaydet" bölümünün üst çizgisi, alttaki dosya şeridinin üst çizgisiyle aynı hizada olsun
+// Şerit kapatılınca Kaydet bölümü yerinde kalır (önceden bir miktar aşağı kayıyordu): açıkken ölçülen yükseklik saklanır.
 function altHizala() {
   const s = $('#center .fstrip'), f = $('#insp .foot');
   if (!f) return;
-  f.style.height = s && !s.classList.contains('closed') ? s.offsetHeight + 'px' : '';
+  if (!s) { f.style.height = ''; return; }
+  if (!s.classList.contains('closed') && s.offsetHeight > 60) { G.altBoy = s.offsetHeight; depo.yaz('altBoy', G.altBoy); }
+  f.style.height = G.altBoy ? G.altBoy + 'px' : '';
 }
 
 function aracCubugu(b) {
@@ -2257,11 +2451,12 @@ function aracCubugu(b) {
     <span class="sayac num"><input id="sayfaNo" value="${G.sayfa + 1}" aria-label="Sayfa"> / ${b.sayfaSayisi}</span>
     <button class="tb icon" data-act="sonrakiSayfa" title="Sonraki sayfa (PageDown)">${sag}</button>
     <span class="tsep"></span>
-    <div class="atools">${Isaret.ARACLAR.map((t) => `<button class="tb ${['hl', 'not'].includes(t[0]) ? '' : 'icon'} ${I.arac === t[0] ? 'on' : ''}" data-arac="${t[0]}" title="${t[1]} (${t[3]})">${ic(t[2])}${['hl', 'not'].includes(t[0]) ? t[1] : ''}</button>`).join('')}</div>
+    <div class="atools">${Isaret.ARACLAR.filter((t) => t[0] !== 'yakala').map((t) => `<button class="tb ${['hl', 'not'].includes(t[0]) ? '' : 'icon'} ${I.arac === t[0] ? 'on' : ''}" data-arac="${t[0]}" title="${t[1]} (${t[3]})">${ic(t[2])}${['hl', 'not'].includes(t[0]) ? t[1] : ''}</button>`).join('')}</div>
     <span class="tsep"></span>
     <div class="acolors ${renk ? '' : 'pasif'}" title="${renk ? 'Renk' : 'Renk seçmek için bir araç ya da işaret seçin'}">${Isaret.RENKLER.map((c) => `<button class="${renk === c[0] ? 'on' : ''}" data-renk="${c[0]}" title="${c[1]}" style="--c:${c[0]}"></button>`).join('')}</div>
     <span class="tspace"></span>
-    ${!G.sagAcik && b.isaretler.length ? `<button class="btn primary sm" data-act="kaydet" title="İşaretleri kaydet (Ctrl+S)">${ic('save')}Kaydet</button>` : ''}
+    ${!G.sagAcik && (b.isaretler.length || b.degisti) ? `<button class="btn primary sm" data-act="kaydet" title="İşaretleri kaydet (Ctrl+S)">${ic('save')}Kaydet</button>` : ''}
+    <button class="tb ${I.arac === 'yakala' ? 'on' : ''}" data-arac="yakala" title="Alan yakala (Y): bir alan çizin, panoya kopyalayın ya da PNG kaydedin">${ic('crop')}Yakala</button>
     <button class="tb icon" data-act="gorselKaydet" title="Bu sayfayı resim olarak kaydet">${ic('image')}</button>
     <div class="zoom"><button data-act="uzaklas" title="Uzaklaştır (Ctrl −)">${ic('minus')}</button><span class="num">%${yuzdeYaz()}</span><button data-act="yakinlas" title="Yakınlaştır (Ctrl +)">${ic('plus')}</button></div>
     <button class="tb icon ${G.sigdir ? 'on' : ''}" data-act="sigdir" title="Sayfa genişliğine sığdır (Ctrl 0)">${ic('fit')}</button>
@@ -2270,7 +2465,7 @@ function aracCubugu(b) {
 
 function durumCiz(b) {
   const at = Isaret.ARACLAR.find((t) => t[0] === Isaret.I.arac);
-  Uygulama.durum(`<span><b>${esc(b.ad)}</b></span><span>Sayfa <b class="num" id="durumSayfa">${G.sayfa + 1} / ${b.sayfaSayisi}</b></span><span class="num">${boyutYaz(b.boyut)}</span><span><b class="num">${b.isaretler.length}</b> işaret</span>${b.degisti ? '<span class="mod"><i></i>Kaydedilmemiş işaret</span>' : ''}<span class="ahint">${ic(at[2])}${at[4]}</span>`);
+  Uygulama.durum(`<span><b>${esc(b.ad)}</b></span><span>Sayfa <b class="num" id="durumSayfa">${G.sayfa + 1} / ${b.sayfaSayisi}</b></span><span class="num">${boyutYaz(b.boyut)}</span><span><b class="num">${b.isaretler.length}</b> işaret</span>${b.degisti ? '<span class="mod"><i></i>Kaydedilmemiş değişiklik</span>' : ''}<span class="ahint">${ic(at[2])}${at[4]}</span>`);
 }
 
 // ---- Sayfa alanı ----
@@ -2395,11 +2590,11 @@ function sayfaGostergesi() {
 // ---- Küçük resimler ----
 function kucuklerCiz(b) {
   const L = $('#left');
-  const imza = b.id + ':' + b.sayfaSayisi;
+  const imza = b.id + ':' + b.uygulanan; // sayfa düzeni değişince küçük resimler yeniden çizilir
   if (L._imza !== imza) {
     L._imza = imza;
     G.kucukGozlemci?.disconnect();
-    L.innerHTML = `<div class="ph lhead"><span>Sayfalar · ${b.sayfaSayisi}</span><button class="tb icon" data-act="solPanel" title="Sayfalar panelini gizle">${ic('chev').replace('<svg', '<svg style="transform:rotate(90deg)"')}</button></div><div class="thumbs">${b.boyutlar.map((d, i) => `<button class="thumb" data-goto="${i}"><span class="kres" style="aspect-ratio:${d.w}/${d.h}">${b.kucukler[i] ? `<img src="${b.kucukler[i]}" alt="">` : ''}</span><small><span>${i + 1}</span><i class="tnb"></i></small></button>`).join('')}</div>`;
+    L.innerHTML = `<div class="ph lhead"><span>Sayfalar · ${b.sayfaSayisi}</span><span class="row" style="gap:2px"><button class="tb sm lduz" data-arac-git="sayfalar" title="Sayfaları düzenle: sil, döndür, sırala">${ic('grid')}Düzenle</button><button class="tb icon" data-act="solPanel" title="Sayfalar panelini gizle">${ic('chev').replace('<svg', '<svg style="transform:rotate(90deg)"')}</button></span></div><div class="thumbs">${b.boyutlar.map((d, i) => `<button class="thumb" data-goto="${i}"><span class="kres" style="aspect-ratio:${d.w}/${d.h}">${b.kucukler[i] ? `<img src="${b.kucukler[i]}" alt="">` : ''}</span><small><span>${i + 1}</span><i class="tnb"></i></small></button>`).join('')}</div>`;
     G.kucukGozlemci = new IntersectionObserver((gs) => {
       for (const g of gs) {
         if (!g.isIntersecting) continue;
@@ -2627,7 +2822,7 @@ function kartHTML(b) {
   const n = b.isaretler.length;
   const resim = b.kapak ? `<img src="${b.kapak}" alt="">` : b.hata ? `<span class="khata">${ic('alert')}</span>` : '<span class="kbos"></span>';
   return `<button class="fcard ${Belgeler.etkin === b ? 'on' : ''}" data-belge="${b.id}" title="${esc(b.yol)}">${n ? `<i class="nb">${n}</i>` : ''}${b.degisti ? '<i class="kd" title="Kaydedilmemiş"></i>' : ''}
-    <span class="kres">${resim}</span><b>${esc(b.ad.replace(/\.pdf$/i, ''))}</b><small class="num">${b.sayfaSayisi ? b.sayfaSayisi + ' s. · ' : ''}${boyutYaz(b.boyut)}</small></button>`;
+    <span class="kres">${resim}</span><b>${esc(b.ad.replace(/\.pdf$/i, ''))}</b><small class="num">${b.duzen || b.sayfaSayisi ? (b.duzen?.length || b.sayfaSayisi) + ' s. · ' : ''}${boyutYaz(b.boyut)}</small></button>`;
 }
 function seritHTML() {
   if (!seritGorunur()) return '';
@@ -2687,7 +2882,585 @@ function dosyaDegistir(yon) {
   belgeAc(l[(i + yon + l.length) % l.length]);
 }
 
-const Goruntule = { ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };
+const Goruntule = { seritHTML, Seritler, ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };
+</script>
+<script>/* ==== sayfalar.js ==== */
+'use strict';
+// Sayfalar aracı: sayfaları sil, döndür, sürükleyerek sırala, boş sayfaları bul.
+//
+// Belge değişmez; yalnızca "düzen" değişir: b.duzen = [{k: kaynaktaki sayfa, r: ek dönüş}].
+// Küçük resimler kaynak sayfa başına bir kez çizilir, dönüş CSS ile gösterilir (sayfa yeniden çizilmez).
+// Görüntüle'ye geçerken ya da kaydederken düzen PDF'e uygulanır (belgeler.js → duzenHazir).
+// İşaretler sayfasıyla birlikte taşınır ve döner. Her işlem geri alınabilir (işaretlerle ortak yığın).
+
+// Kendi kapsamında: goruntule.js'teki aynı adlı yardımcılarla (kartHTML, panelCiz…) çakışmasın.
+const Sayfalar = (() => {
+const SY = {
+  secili: new Set(),   // kaynak sayfa numaraları (k)
+  son: null,           // Shift ile aralık seçimi için son tıklanan k
+  bosGoster: false,    // "Boş görünüyor" etiketleri gösterilsin mi
+  tarama: null,        // { i, n, dur } boş sayfa taraması sürerken
+  surukle: null,       // sürüklenen k
+  gozlemci: null,
+  belgeId: null,
+  oran: {},
+};
+const KART_W = 150, KART_H = 196;
+const BOS_ESIK = 0.0005;  // koyu nokta oranı bunun altındaysa sayfa "boş görünüyor" (boş taramalar 0, tek satırlık sayfa ~0,0014)
+const BOS_KENAR = 0.06;   // kenarlardan atlanan pay (tarayıcı gölgesi, zımba izi)
+
+const kaynakDuzeni = (b) => JSON.parse(b.uygulanan); // b.pdf hangi düzene göre açıldı
+const gorunenBoyut = (b, d) => { const s = b.kboyut[d.k]; return d.r % 180 ? { w: s.h, h: s.w } : s; };
+const duzenlenemez = (b) => !b?.pdf && !b?.duzen || b.sifreli;
+
+// ---- Çizim ----
+function sayfalarCiz() {
+  const b = Belgeler.etkin;
+  Uygulama.duzen('noleft');
+  const tb = $('#toolbar'), c = $('#center');
+  if (b?.id !== SY.belgeId) { SY.secili.clear(); SY.son = null; SY.bosGoster = false; SY.tarama = null; SY.belgeId = b?.id ?? null; }
+  if (!b) {
+    tb.innerHTML = '<h1>Sayfalar</h1><span class="tspace"></span>';
+    c.classList.remove('vsplit');
+    c.innerHTML = `<div class="bos"><div class="ic">${ic('grid')}</div><b>Açık belge yok</b><span>Sayfalarını düzenlemek istediğiniz PDF dosyasını açın ya da bu pencereye sürükleyin.</span>
+      <div class="row" style="gap:8px;justify-content:center"><button class="btn primary" data-act="dosyaAc">${ic('file')}Dosya aç</button><button class="btn" data-act="klasorAc">${ic('folder')}Klasör aç</button></div></div>`;
+    $('#insp').innerHTML = '';
+    Uygulama.durum('');
+    return;
+  }
+  if (!b.pdf || !b.duzen) {
+    tb.innerHTML = `<h1>Sayfalar</h1><span class="tsep"></span><span class="muted">${esc(b.ad)}</span><span class="tspace"></span>`;
+    c.classList.add('vsplit');
+    c.innerHTML = `<div class="vscroll"><div class="bos">${b.hata ? `<div class="ic hata">${ic('alert')}</div><b>${esc(b.hata)}</b>` : '<div class="spin"></div><b>Açılıyor…</b>'}<span>${esc(b.ad)}</span></div></div>${Goruntule.seritHTML()}`;
+    Goruntule.Seritler.bagla();
+    if (!b.hata) belgeYukle(b).then(() => { if (b === Belgeler.etkin && D.arac === 'sayfalar') Uygulama.ciz(); }).catch(() => { if (b === Belgeler.etkin) Uygulama.ciz(); });
+    return;
+  }
+  // Seçimde artık belgede olmayan (silinmiş) sayfa kalmasın
+  const varolan = new Set(b.duzen.map((d) => d.k));
+  [...SY.secili].forEach((k) => { if (!varolan.has(k)) SY.secili.delete(k); });
+
+  aracCubugu(b);
+  const eski = c.querySelector('.pgrid')?.scrollTop || 0;
+  c.classList.add('vsplit');
+  c.innerHTML = `<div class="pgrid ${duzenlenemez(b) ? 'kilitli' : ''}" id="pgrid">${b.duzen.map((d, i) => kartHTML(b, d, i)).join('')}<div class="pcizgi"></div></div>${Goruntule.seritHTML()}`;
+  const g = c.querySelector('.pgrid');
+  g.scrollTop = eski;
+  Goruntule.Seritler.bagla();
+  resimleriGozle(b, g);
+  surukleKur(b, g);
+  panelCiz(b);
+  durumCiz(b);
+  Goruntule.altHizala();
+}
+
+function isaretSayilari(b) {
+  const m = new Map();
+  b.isaretler.forEach((a) => m.set(a.sayfa, (m.get(a.sayfa) || 0) + 1));
+  return m;
+}
+function kartHTML(b, d, i, say = isaretSayilari(b)) {
+  const n = say.get(i) || 0, sec = SY.secili.has(d.k), bos = SY.bosGoster && b.bos[d.k] === true;
+  return `<div class="pkart ${sec ? 'sec' : ''} ${bos ? 'bosk' : ''}" data-pk="${d.k}" draggable="${duzenlenemez(b) ? 'false' : 'true'}" title="Sayfa ${i + 1}">
+    <span class="pcb">${sec ? ic('check') : ''}</span>
+    <div class="phov"><button data-sdon="${d.k}" title="Sağa döndür (R)">${ic('rotr')}</button><button class="del" data-ssil="${d.k}" title="Sil (Delete)">${ic('trash')}</button></div>
+    <div class="pcer" style="${cerceveStil(b, d)}">${resimHTML(b, d)}</div>
+    ${bos ? `<span class="pflag">${ic('alert')}Boş görünüyor</span>` : ''}
+    <span class="plbl num">${i + 1}${d.r % 360 ? ` · ${d.r}°` : ''}${n ? `<i class="tnb" title="${n} işaret">${n}</i>` : ''}</span></div>`;
+}
+// Çerçeve görünen boyutta; resim kaynak boyutunda çizilip ortada döndürülür.
+function olcu(b, d) {
+  const g = gorunenBoyut(b, d), s = Math.min(KART_W / g.w, KART_H / g.h), k = b.kboyut[d.k];
+  return { cw: Math.round(g.w * s), ch: Math.round(g.h * s), iw: Math.round(k.w * s), ih: Math.round(k.h * s) };
+}
+function cerceveStil(b, d) { const o = olcu(b, d); return `width:${o.cw}px;height:${o.ch}px`; }
+function resimHTML(b, d) {
+  const o = olcu(b, d), src = b.kres[d.k];
+  return `<span class="pres" style="width:${o.iw}px;height:${o.ih}px;transform:translate(-50%,-50%) rotate(${d.r}deg)">${src ? `<img src="${src}" alt="">` : ''}</span>`;
+}
+
+// Kaynak sayfanın küçük resmi (kaynaktaki yönüyle). b.pdf hangi düzene göre açıldıysa oradan bulunur.
+async function kaynakResmi(b, k) {
+  if (b.kres[k]) return b.kres[k];
+  let ud = kaynakDuzeni(b), j = ud.findIndex((d) => d.k === k);
+  if (j < 0) { await duzenHazir(b); ud = kaynakDuzeni(b); j = ud.findIndex((d) => d.k === k); }
+  const pdf = await belgeYukle(b), sayfa = await pdf.getPage(j + 1);
+  const donus = (((sayfa.rotate - ud[j].r) % 360) + 360) % 360;
+  b.kres[k] = await sayfaResmi(b, j, 150, donus);
+  return b.kres[k];
+}
+function resimleriGozle(b, g) {
+  SY.gozlemci?.disconnect();
+  SY.gozlemci = new IntersectionObserver((gs) => {
+    for (const x of gs) {
+      if (!x.isIntersecting) continue;
+      const k = +x.target.dataset.pk;
+      SY.gozlemci.unobserve(x.target);
+      if (b.kres[k]) continue;
+      kuyruga(async () => {
+        if (Belgeler.etkin !== b || D.arac !== 'sayfalar') return;
+        await kaynakResmi(b, k);
+        const r = $(`#pgrid .pkart[data-pk="${k}"] .pres`);
+        if (r) r.innerHTML = `<img src="${b.kres[k]}" alt="">`;
+      });
+    }
+  }, { root: g, rootMargin: '400px 0px' });
+  $$('.pkart', g).forEach((el) => { if (!b.kres[+el.dataset.pk]) SY.gozlemci.observe(el); });
+}
+
+function aracCubugu(b) {
+  const n = SY.secili.size, kilit = duzenlenemez(b), yok = !n || kilit ? 'disabled' : '';
+  const tumu = n === b.duzen.length;
+  $('#toolbar').innerHTML = `<h1>Sayfalar <small>${b.duzen.length} sayfa</small></h1><span class="tsep"></span>
+    <button class="tb" data-sy="tumu">${tumu ? 'Seçimi kaldır' : 'Tümünü seç'}</button><span class="tsep"></span>
+    <button class="tb icon" data-sy="sola" ${yok} title="Sola döndür (Shift+R)">${ic('rotl')}</button>
+    <button class="tb" data-sy="saga" ${yok} title="Sağa döndür (R)">${ic('rotr')}Döndür</button>
+    <button class="tb danger" data-sy="sil" ${yok} title="Seçili sayfaları sil (Delete)">${ic('trash')}Sil</button><span class="tsep"></span>
+    <button class="tb ${SY.bosGoster ? 'on' : ''}" data-sy="bosBul" ${kilit || SY.tarama ? 'disabled' : ''} title="Boş görünen sayfaları bulur; siz onaylamadan silmez">${ic('spark')}Boş sayfaları bul</button>
+    <span class="tspace"></span>
+    <button class="tb icon" data-sy="geri" ${b.geriAl.length ? '' : 'disabled'} title="Geri al (Ctrl+Z)">${ic('undo')}</button><button class="tb icon" data-sy="ileri" ${b.ileriAl.length ? '' : 'disabled'} title="Yinele (Ctrl+Y)">${ic('redo')}</button>
+    <span class="tsep"></span><button class="tb" data-sy="goruntule" title="Seçili sayfayı Görüntüle'de aç (Enter)">${ic('eye')}Görüntüle</button>`;
+}
+
+function panelCiz(b) {
+  const P = $('#insp');
+  const sira = b.duzen.map((d, i) => (SY.secili.has(d.k) ? i + 1 : null)).filter(Boolean);
+  const bosK = bosSayfalar(b);
+  let bosHTML = '';
+  if (SY.tarama) bosHTML = `<div class="note info">${ic('spark')}<span><b>Sayfalar taranıyor… ${SY.tarama.i} / ${SY.tarama.n}</b><br><button class="btn sm" style="margin-top:8px" data-sy="durdur">Durdur</button></span></div>`;
+  else if (SY.bosGoster && bosK.length) bosHTML = `<div class="note warn">${ic('alert')}<span><b>${bosK.length} boş sayfa bulundu:</b> sayfa ${bosK.map((x) => x.i + 1).join(', ')}. Çift taraflı taramada oluşmuş olabilir; silmeden önce bakın.
+      <span class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-sy="bosSil">${ic('trash')}Boş sayfaları sil</button><button class="btn sm" data-sy="bosBirak">Bırak</button></span></span></div>`;
+  else if (SY.bosGoster) bosHTML = `<div class="note ok">${ic('check')}<span><b>Boş sayfa bulunamadı.</b></span></div>`;
+  const kbd = (k) => k.split(' ').map((x) => `<kbd>${x}</kbd>`).join(' ');
+  P.innerHTML = `<div class="itabs"><button class="on">${ic('grid')}Sayfalar</button></div><div class="scroll">
+    ${b.sifreli ? `<div class="sect"><div class="note warn">${ic('lock')}<span><b>Şifreli PDF'te sayfa düzenlenemez.</b> Şifresiz bir kopyasıyla çalışın.</span></div></div>` : ''}
+    <div class="sect"><h3>Seçim <small>${sira.length} sayfa</small></h3><div class="fname num">${sira.length ? sira.join(', ') : 'Seçili sayfa yok'}</div>
+      <div class="hint">Tıklayarak seçin; Shift ile aralık, Ctrl (Mac'te Cmd) ile tek tek ekleyin. Sürükleyerek sırayı değiştirin.</div></div>
+    ${bosHTML ? `<div class="sect">${bosHTML}</div>` : ''}
+    <div class="sect"><h3>Kısayollar</h3><dl class="kv ksy">
+      <dt>Sağa / sola döndür</dt><dd>${kbd('R')} ${kbd('Shift R')}</dd><dt>Sil</dt><dd>${kbd('Delete')}</dd>
+      <dt>Geri al / yinele</dt><dd>${kbd('Ctrl Z')} ${kbd('Ctrl Y')}</dd><dt>Tümünü seç</dt><dd>${kbd('Ctrl A')}</dd><dt>Sayfayı aç</dt><dd>${kbd('Enter')}</dd></dl></div>
+  </div><div class="foot"><div class="meta"><span>Sayfa düzeni</span><b>${duzenDuz(b) ? 'İlk hâliyle' : 'Değişti'}</b></div>${Isaret.panelAlt(b)}</div>`;
+}
+function durumCiz(b) {
+  Uygulama.durum(`<span><b>${esc(b.ad)}</b></span><span><b class="num">${b.duzen.length}</b> sayfa</span><span><b class="num">${SY.secili.size}</b> seçili</span>${b.degisti ? '<span class="mod"><i></i>Kaydedilmemiş değişiklik</span>' : ''}`);
+}
+// Grid'i baştan çizmeden seçim, araç çubuğu, panel ve durum güncellenir
+function hafifYenile(b = Belgeler.etkin) {
+  $$('#pgrid .pkart').forEach((el) => {
+    const sec = SY.secili.has(+el.dataset.pk);
+    el.classList.toggle('sec', sec);
+    el.querySelector('.pcb').innerHTML = sec ? ic('check') : '';
+  });
+  aracCubugu(b); panelCiz(b); durumCiz(b); Goruntule.Seritler.kartYenile(b); Goruntule.altHizala(); cerceveCiz();
+}
+
+// ---- İşlemler ----
+function degisti(b, mesaj) {
+  b.degisti = true;
+  Isaret.I.secili = null;
+  if (mesaj) bildirim(mesaj, { geriAl: () => Isaret.geriAl(b) });
+}
+
+// İşareti sayfasıyla birlikte döndürür. W, H: dönmeden önceki sayfa boyutu (sayfa birimi).
+function isaretDondur(a, aci, W, H) {
+  const p = aci === 90 ? ([x, y]) => [H - y, x] : ([x, y]) => [y, W - x];
+  const r = aci === 90 ? ([x, y, w, h]) => [H - y - h, x, h, w] : ([x, y, w, h]) => [y, W - x - w, h, w];
+  if (a.rects) a.rects = a.rects.map(r);
+  if (a.yol) a.yol = a.yol.map(p);
+  if (a.tur === 'not') { const m = p([a.x + 8, a.y + 8]); a.x = m[0] - 8; a.y = m[1] - 8; }
+  else if (a.x != null) [a.x, a.y] = p([a.x, a.y]);
+}
+
+function dondur(ks, aci) {
+  const b = Belgeler.etkin;
+  if (duzenlenemez(b) || !ks.length) return;
+  Isaret.kayitNoktasi(b);
+  b.duzen.forEach((d, i) => {
+    if (!ks.includes(d.k)) return;
+    for (let t = 0; t < (aci === 180 ? 2 : 1); t++) {
+      const { w, h } = gorunenBoyut(b, d), adim = aci === -90 ? -90 : 90;
+      b.isaretler.filter((a) => a.sayfa === i).forEach((a) => isaretDondur(a, adim, w, h));
+      d.r = (((d.r + adim) % 360) + 360) % 360;
+    }
+  });
+  degisti(b);
+  // Kartlar yerinde döner (yumuşak geçiş); grid baştan çizilmez
+  const say = isaretSayilari(b);
+  b.duzen.forEach((d, i) => {
+    if (!ks.includes(d.k)) return;
+    const el = $(`#pgrid .pkart[data-pk="${d.k}"]`);
+    if (!el) return;
+    const o = olcu(b, d), cer = el.querySelector('.pcer'), res = el.querySelector('.pres');
+    cer.style.width = o.cw + 'px'; cer.style.height = o.ch + 'px';
+    // Resim de yeni ölçüye küçülür/büyür: yan dönen sayfa kartın dışına taşmaz
+    res.style.width = o.iw + 'px'; res.style.height = o.ih + 'px';
+    const onceki = res.dataset.aci != null ? +res.dataset.aci : (d.r - (aci === -90 ? -90 : 90) + 360) % 360;
+    const yeni = onceki + (aci === -90 ? -90 : 90) * (aci === 180 ? 2 : 1); // sürekli artan açı: hep kısa yoldan döner
+    res.dataset.aci = yeni;
+    res.style.transform = `translate(-50%,-50%) rotate(${yeni}deg)`;
+    const n = say.get(i) || 0;
+    el.querySelector('.plbl').innerHTML = `${i + 1}${d.r ? ` · ${d.r}°` : ''}${n ? `<i class="tnb" title="${n} işaret">${n}</i>` : ''}`;
+  });
+  hafifYenile(b);
+}
+
+// Sayfaları yeni düzene geçirir; işaretlerin sayfa numaraları yeni sıraya göre güncellenir, silinen sayfanınkiler gider.
+function duzeneGec(b, yeni) {
+  const yer = new Map(yeni.map((d, i) => [d.k, i]));
+  b.isaretler = b.isaretler.filter((a) => {
+    const k = b.duzen[a.sayfa]?.k;
+    if (!yer.has(k)) return false;
+    a.sayfa = yer.get(k);
+    return true;
+  });
+  b.duzen = yeni;
+}
+
+async function sil(ks) {
+  const b = Belgeler.etkin;
+  if (duzenlenemez(b) || !ks.length) return;
+  if (ks.length >= b.duzen.length) return bildirim('En az bir sayfa kalmalı. Bütün sayfaları silemezsiniz.', { tur: 'bilgi' });
+  const silinen = new Set(ks);
+  const isaretli = b.isaretler.filter((a) => silinen.has(b.duzen[a.sayfa]?.k));
+  if (isaretli.length) {
+    const sayfaNo = [...new Set(isaretli.map((a) => a.sayfa + 1))].sort((x, y) => x - y);
+    const ok = await pencere({
+      baslik: 'İşaretli sayfa silinecek',
+      icerik: `<p>${sayfaNo.length === 1 ? `Sayfa ${sayfaNo[0]}'te` : `Sayfa ${sayfaNo.join(', ')}'te`} <b>${isaretli.length} işaret</b> var. Sayfayla birlikte silinecek.</p><p class="hint">Geri al ile ikisini birlikte geri getirebilirsiniz.</p>`,
+      dugmeler: [{ yazi: 'Vazgeç', deger: false }, { yazi: 'Sayfayı ve işaretleri sil', tehlike: true, birincil: true, deger: true }],
+    });
+    if (!ok) return;
+  }
+  Isaret.kayitNoktasi(b);
+  duzeneGec(b, b.duzen.filter((d) => !silinen.has(d.k)));
+  ks.forEach((k) => SY.secili.delete(k));
+  degisti(b, `${ks.length} sayfa silindi`);
+  sayfalarCiz(); cerceveCiz();
+}
+
+// ks sayfalarını, şimdiki sıradaki "hedef" konumunun önüne taşır (seçili sayfalar birlikte ve kendi sıralarıyla).
+function tasi(ks, hedef) {
+  const b = Belgeler.etkin;
+  if (duzenlenemez(b) || !ks.length) return;
+  const set = new Set(ks);
+  const giden = b.duzen.filter((d) => set.has(d.k));
+  const kalan = b.duzen.filter((d) => !set.has(d.k));
+  const yer = b.duzen.slice(0, hedef).filter((d) => !set.has(d.k)).length;
+  const yeni = [...kalan.slice(0, yer), ...giden, ...kalan.slice(yer)];
+  if (yeni.every((d, i) => d === b.duzen[i])) return;
+  Isaret.kayitNoktasi(b);
+  duzeneGec(b, yeni);
+  degisti(b);
+  sayfalarCiz(); cerceveCiz();
+}
+
+// ---- Boş sayfa bulma ----
+function bosSayfalar(b) { return b.duzen.map((d, i) => ({ k: d.k, i })).filter((x) => b.bos[x.k] === true); }
+
+// Sayfa boş mu? Yazı katmanında karakter varsa boş değildir. Yoksa sayfa küçük çizilir, kenarlar atlanır,
+// zeminden belirgin koyu noktalar sayılır (tek başına duran tarama tozu sayılmaz). Arkadan geçen soluk
+// yazı zeminden yeterince koyu olmadığı için sayılmaz.
+async function bosMu(b, k) {
+  if (b.bos[k] != null) return b.bos[k];
+  let ud = kaynakDuzeni(b), j = ud.findIndex((d) => d.k === k);
+  if (j < 0) { await duzenHazir(b); ud = kaynakDuzeni(b); j = ud.findIndex((d) => d.k === k); }
+  const pdf = await belgeYukle(b), sayfa = await pdf.getPage(j + 1);
+  const tc = await sayfa.getTextContent();
+  if (tc.items.some((x) => /\S/.test(x.str || ''))) return (b.bos[k] = false);
+  const v1 = sayfa.getViewport({ scale: 1 }), vp = sayfa.getViewport({ scale: 160 / v1.width });
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await sayfa.render({ canvasContext: ctx, viewport: vp }).promise;
+  const W = c.width, H = c.height, d = ctx.getImageData(0, 0, W, H).data;
+  const mx = Math.round(W * BOS_KENAR), my = Math.round(H * BOS_KENAR);
+  const lum = new Float32Array(W * H);
+  for (let p = 0, q = 0; p < d.length; p += 4, q++) lum[q] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+  const ic = [];
+  for (let y = my; y < H - my; y++) for (let x = mx; x < W - mx; x++) ic.push(lum[y * W + x]);
+  const zemin = Float32Array.from(ic).sort()[Math.floor(ic.length / 2)];
+  const koyu = (x, y) => lum[y * W + x] < zemin - 60;
+  let say = 0;
+  for (let y = my; y < H - my; y++) {
+    for (let x = mx; x < W - mx; x++) {
+      if (!koyu(x, y)) continue;
+      let komsu = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && koyu(x + dx, y + dy)) komsu++;
+      if (komsu >= 2) say++;
+    }
+  }
+  SY.oran[b.id + ':' + k] = say / ic.length; // denetim ve test için
+  return (b.bos[k] = say / ic.length < BOS_ESIK);
+}
+
+async function bosBul() {
+  const b = Belgeler.etkin;
+  if (duzenlenemez(b) || SY.tarama) return;
+  SY.tarama = { i: 0, n: b.duzen.length, dur: false };
+  SY.bosGoster = false;
+  hafifYenile(b);
+  const sira = b.duzen.map((d) => d.k);
+  for (const k of sira) {
+    if (SY.tarama.dur || Belgeler.etkin !== b) break;
+    try { await bosMu(b, k); } catch (e) { console.warn('Boş sayfa denetimi', k, e); }
+    SY.tarama.i++;
+    if (D.arac === 'sayfalar' && Belgeler.etkin === b) panelCiz(b);
+  }
+  const durdu = SY.tarama.dur;
+  SY.tarama = null;
+  if (Belgeler.etkin !== b) return;
+  SY.bosGoster = true;
+  const bos = bosSayfalar(b);
+  SY.secili = new Set(bos.map((x) => x.k));
+  if (D.arac === 'sayfalar') sayfalarCiz();
+  bildirim(durdu ? 'Tarama durduruldu' : bos.length ? `${bos.length} boş sayfa bulundu` : 'Boş sayfa bulunamadı', { tur: 'bilgi' });
+}
+
+// ---- Seçim ve olaylar ----
+function kartTikla(e, k) {
+  const b = Belgeler.etkin, sira = b.duzen.map((d) => d.k);
+  if (e.shiftKey && SY.son != null && sira.includes(SY.son)) {
+    const [a, z] = [sira.indexOf(SY.son), sira.indexOf(k)].sort((x, y) => x - y);
+    if (!(e.ctrlKey || e.metaKey)) SY.secili.clear();
+    sira.slice(a, z + 1).forEach((x) => SY.secili.add(x));
+  } else if (e.ctrlKey || e.metaKey) {
+    SY.secili.has(k) ? SY.secili.delete(k) : SY.secili.add(k);
+    SY.son = k;
+  } else {
+    SY.secili = new Set([k]);
+    SY.son = k;
+  }
+  hafifYenile(b);
+}
+function goruntuledeAc(k) {
+  const b = Belgeler.etkin;
+  const i = b.duzen.findIndex((d) => d.k === k);
+  D.arac = 'goruntule';
+  G.sayfa = Math.max(0, i);
+  Uygulama.ciz();
+  setTimeout(() => Goruntule.sayfayaGit(G.sayfa, false), 60);
+}
+const seciliSirali = (b) => b.duzen.filter((d) => SY.secili.has(d.k)).map((d) => d.k);
+
+const SY_EYLEM = {
+  tumu: () => { const b = Belgeler.etkin; SY.secili = SY.secili.size === b.duzen.length ? new Set() : new Set(b.duzen.map((d) => d.k)); hafifYenile(b); },
+  saga: () => dondur(seciliSirali(Belgeler.etkin), 90),
+  sola: () => dondur(seciliSirali(Belgeler.etkin), -90),
+  sil: () => sil(seciliSirali(Belgeler.etkin)),
+  bosBul, durdur: () => { if (SY.tarama) SY.tarama.dur = true; },
+  bosSil: () => sil(bosSayfalar(Belgeler.etkin).map((x) => x.k)).then(() => { SY.bosGoster = false; if (D.arac === 'sayfalar') sayfalarCiz(); }),
+  bosBirak: () => { SY.bosGoster = false; SY.secili.clear(); sayfalarCiz(); },
+  geri: () => Isaret.geriAl(), ileri: () => Isaret.ileriAl(),
+  goruntule: () => { const b = Belgeler.etkin; goruntuledeAc(seciliSirali(b)[0] ?? b.duzen[0].k); },
+};
+
+function olaylariKur() {
+  document.addEventListener('click', (e) => {
+    if (D.arac !== 'sayfalar' || e.target.closest('.modal')) return;
+    const t = e.target.closest('[data-sy],[data-sdon],[data-ssil],.pkart,#pgrid');
+    if (!t) return;
+    if (t.dataset.sy) { if (!t.disabled) SY_EYLEM[t.dataset.sy]?.(); return; }
+    if (t.dataset.sdon) { e.stopPropagation(); return dondur([+t.dataset.sdon], 90); }
+    if (t.dataset.ssil) { e.stopPropagation(); return sil([+t.dataset.ssil]); }
+    if (t.classList.contains('pkart')) return kartTikla(e, +t.dataset.pk);
+    if (t.id === 'pgrid' && SY.secili.size) { SY.secili.clear(); hafifYenile(); } // boş yere tıklandı
+  });
+  document.addEventListener('dblclick', (e) => {
+    const k = e.target.closest('#pgrid .pkart')?.dataset.pk;
+    if (k != null && !e.target.closest('.phov')) goruntuledeAc(+k);
+  });
+}
+
+// Uygulama kısayolları (Sayfalar ekranındayken)
+function tus(e) {
+  const b = Belgeler.etkin, ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (!b?.duzen) return;
+  if (ctrl && k === 's') { e.preventDefault(); return Isaret.isaretleriKaydet(); }
+  if (ctrl && k === 'z') { e.preventDefault(); return e.shiftKey ? Isaret.ileriAl() : Isaret.geriAl(); }
+  if (ctrl && k === 'y') { e.preventDefault(); return Isaret.ileriAl(); }
+  if (ctrl && k === 'a') { e.preventDefault(); SY.secili = new Set(b.duzen.map((d) => d.k)); return hafifYenile(b); }
+  if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); return Goruntule.dosyaDegistir(1); }
+  if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); return Goruntule.dosyaDegistir(-1); }
+  if (ctrl || e.altKey) return;
+  if (k === 'r') { e.preventDefault(); return dondur(seciliSirali(b), e.shiftKey ? -90 : 90); }
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return sil(seciliSirali(b)); }
+  if (e.key === 'Enter' && SY.secili.size) { e.preventDefault(); return goruntuledeAc(seciliSirali(b)[0]); }
+  if (e.key === 'Escape') { SY.secili.clear(); SY.bosGoster = false; return sayfalarCiz(); }
+}
+
+// ---- Sürükle-bırak ----
+function surukleKur(b, g) {
+  const cizgi = g.querySelector('.pcizgi');
+  let hedef = null;
+  const konumBul = (e) => {
+    const kartlar = $$('.pkart', g);
+    let en = null, enUzak = Infinity;
+    kartlar.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0;
+      const dy = e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
+      const u = dy * 3 + dx; // aynı satır öncelikli
+      if (u < enUzak) { enUzak = u; en = { el, i, r }; }
+    });
+    if (!en) return null;
+    const sonra = e.clientX > en.r.left + en.r.width / 2;
+    return { konum: en.i + (sonra ? 1 : 0), el: en.el, sonra };
+  };
+  g.addEventListener('dragstart', (e) => {
+    const el = e.target.closest('.pkart');
+    if (!el || duzenlenemez(b)) return;
+    const k = +el.dataset.pk;
+    if (!SY.secili.has(k)) { SY.secili = new Set([k]); SY.son = k; hafifYenile(b); }
+    SY.surukle = k;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', 'evrak-sayfa');
+    requestAnimationFrame(() => $$('.pkart.sec', g).forEach((x) => x.classList.add('tasiniyor')));
+  });
+  g.addEventListener('dragover', (e) => {
+    if (SY.surukle == null) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const gr = g.getBoundingClientRect();
+    if (e.clientY < gr.top + 50) g.scrollTop -= 14; else if (e.clientY > gr.bottom - 50) g.scrollTop += 14;
+    hedef = konumBul(e);
+    if (!hedef) return;
+    const r = hedef.el.getBoundingClientRect();
+    const x = (hedef.sonra ? r.right + 6 : r.left - 8) - gr.left + g.scrollLeft;
+    cizgi.style.cssText = `display:block;left:${x}px;top:${r.top - gr.top + g.scrollTop + 4}px;height:${r.height - 8}px`;
+  });
+  g.addEventListener('drop', (e) => {
+    if (SY.surukle == null) return;
+    e.preventDefault();
+    const ks = seciliSirali(b);
+    SY.surukle = null; cizgi.style.display = 'none';
+    if (hedef) tasi(ks, hedef.konum);
+  });
+  g.addEventListener('dragend', () => { SY.surukle = null; cizgi.style.display = 'none'; $$('.tasiniyor', g).forEach((x) => x.classList.remove('tasiniyor')); });
+}
+
+return { ciz: sayfalarCiz, olaylariKur, tus, bosBul, bosMu, dondur, sil, tasi, SY };
+})();
+</script>
+<script>/* ==== yakala.js ==== */
+'use strict';
+// Alan yakala (Görüntüle): sayfada bir alan çizilir → panoya resim olarak kopyalanır ya da PNG kaydedilir.
+// Ekran görüntüsü değildir: seçilen alan sayfadan yüksek çözünürlükle yeniden çizilir (yakınlaştırmadan
+// bağımsız, net). Sayfadaki işaretler (vurgu, not, kalem…) resme dahildir. Her şey bu bilgisayarda yapılır.
+
+const Yakala = (() => {
+  const OLCEK = 3;          // ~216 dpi: WhatsApp, e-posta ve Word için yeterince net
+  let etkin = null;         // { b, i, r: [x, y, w, h] sayfa birimi, kutu, menu }
+
+  function kapat() {
+    if (!etkin) return;
+    etkin.kutu?.remove(); etkin.menu?.remove();
+    etkin = null;
+    removeEventListener('keydown', tus, true);
+  }
+
+  function basla(b, el, i, P, e) {
+    e.preventDefault();
+    kapat();
+    const [x0, y0] = P(e);
+    const s = el.getBoundingClientRect().width / b.boyutlar[i].w;
+    const kutu = document.createElement('div');
+    kutu.className = 'ykutu';
+    el.appendChild(kutu);
+    let r = [x0, y0, 0, 0];
+    const ciz = () => Object.assign(kutu.style, { left: r[0] * s + 'px', top: r[1] * s + 'px', width: r[2] * s + 'px', height: r[3] * s + 'px' });
+    const mv = (ev) => { const [x, y] = P(ev); r = [Math.min(x0, x), Math.min(y0, y), Math.abs(x - x0), Math.abs(y - y0)]; ciz(); };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      if (r[2] < 6 || r[3] < 6) { kutu.remove(); return; }
+      etkin = { b, i, r, kutu };
+      menuGoster();
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  }
+
+  function menuGoster() {
+    const q = etkin.kutu.getBoundingClientRect();
+    const m = document.createElement('div');
+    m.className = 'ymenu';
+    m.innerHTML = `<button class="btn primary sm" data-y="kopyala" title="Panoya kopyala (Ctrl+C / Enter)">${ic('copy')}Kopyala</button>
+      <button class="btn sm" data-y="kaydet" title="PNG olarak kaydet">${ic('save')}Kaydet</button>
+      <button class="tb icon" data-y="kapat" title="Vazgeç (Esc)">${ic('x')}</button>`;
+    document.body.appendChild(m);
+    const w = m.offsetWidth, h = m.offsetHeight;
+    const left = Math.min(innerWidth - w - 8, Math.max(8, q.right - w));
+    const top = q.bottom + h + 12 < innerHeight ? q.bottom + 8 : Math.max(8, q.top - h - 8);
+    Object.assign(m.style, { left: left + 'px', top: top + 'px' });
+    m.addEventListener('pointerdown', (e) => e.stopPropagation());
+    m.addEventListener('click', (e) => {
+      const k = e.target.closest('[data-y]')?.dataset.y;
+      if (k === 'kopyala') kopyala(); else if (k === 'kaydet') kaydet(); else if (k === 'kapat') kapat();
+    });
+    etkin.menu = m;
+    addEventListener('keydown', tus, true);
+  }
+
+  function tus(e) {
+    if (!etkin) return;
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); }
+    else if (e.key === 'Enter' || (ctrl && e.key.toLowerCase() === 'c')) { e.preventDefault(); e.stopPropagation(); kopyala(); }
+  }
+
+  // Seçilen alanın PNG'si. Sayfada işaret varsa işaretler sayfaya gömülmüş geçici bir kopyadan çizilir.
+  async function resim({ b, i, r }) {
+    let pdf = b.pdf, gecici = null;
+    if (b.isaretler.some((a) => a.sayfa === i)) {
+      const bytes = await Isaret.gomuluBaytlar(b);
+      gecici = pdf = await Motor.ac(bytes, () => null);
+    }
+    try {
+      const sayfa = await pdf.getPage(i + 1), vp = sayfa.getViewport({ scale: OLCEK });
+      const tam = document.createElement('canvas');
+      tam.width = Math.ceil(vp.width); tam.height = Math.ceil(vp.height);
+      const tx = tam.getContext('2d'); tx.fillStyle = '#fff'; tx.fillRect(0, 0, tam.width, tam.height);
+      await sayfa.render({ canvasContext: tx, viewport: vp }).promise;
+      const [x, y, w, h] = r.map((v) => Math.round(v * OLCEK));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.min(w, tam.width - x)); c.height = Math.max(1, Math.min(h, tam.height - y));
+      c.getContext('2d').drawImage(tam, x, y, c.width, c.height, 0, 0, c.width, c.height);
+      return await new Promise((coz) => c.toBlob(coz, 'image/png'));
+    } finally { if (gecici) Motor.birak(gecici); }
+  }
+
+  async function kopyala() {
+    if (!etkin) return;
+    const is = etkin;
+    try {
+      // Resim hazırlanırken tıklamanın izni kaybolmasın diye panoya söz (Promise) verilir
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': resim(is) })]);
+      kapat();
+      bildirim('Panoya kopyalandı. WhatsApp, e-posta ya da Word\'e yapıştırabilirsiniz.');
+    } catch (e) {
+      console.warn('Panoya kopyalanamadı', e);
+      bildirim('Panoya kopyalanamadı. Kaydet ile PNG dosyası olarak kaydedebilirsiniz.', { tur: 'hata' });
+    }
+  }
+
+  async function kaydet() {
+    if (!etkin) return;
+    const is = etkin;
+    Uygulama.mesgul('Resim hazırlanıyor…');
+    let blob;
+    try { blob = await resim(is); } finally { Uygulama.mesgul(false); }
+    kapat();
+    const ad = `${is.b.ad.replace(/\.pdf$/i, '')}_s${is.i + 1}_alan.png`;
+    const sonuc = await dosyaKaydet(blob, ad, 'png');
+    if (sonuc) bildirim(`Kaydedildi: ${sonuc}`);
+  }
+
+  // Sayfa kayınca ya da başka yere tıklanınca menü kapanır
+  addEventListener('pointerdown', (e) => { if (etkin && !e.target.closest('.ymenu')) kapat(); }, true);
+  document.addEventListener('scroll', () => kapat(), true);
+
+  return { basla, kapat, resim, get etkin() { return etkin; } };
+})();
 </script>
 <script>/* ==== kurulum.js ==== */
 'use strict';
@@ -2734,13 +3507,14 @@ const Kurulum = (() => {
 // Uygulama kabuğu: başlık çubuğu, sekmeler, araç şeridi, Başlangıç ekranı, ayarlar, yardım,
 // komut paleti, kısayollar ve olay dağıtımı.
 
-const SURUM = 'v0.1';
+const SURUM = 'v0.2';
 const D = { arac: 'giris', tema: depo.al('tema', 'sistem'), palet: false };
 
 const ARAC_SERIDI = [
   { id: 'giris', ad: 'Başlangıç', ikon: 'home' },
   { ayrac: true },
   { id: 'goruntule', ad: 'Görüntüle', ikon: 'eye' },
+  { id: 'sayfalar', ad: 'Sayfalar', ikon: 'grid' },
 ];
 
 function temaUygula() {
@@ -2752,7 +3526,7 @@ function cerceveCiz() {
   $('#logo').innerHTML = ic('logo');
   const b = Belgeler.etkin;
   $('#tabs').innerHTML = `<button class="tab ${D.arac === 'giris' ? 'on' : ''}" data-sekmeye="giris">${ic('home')}<span>Başlangıç</span></button>` +
-    (b ? `<button class="tab ${D.arac !== 'giris' ? 'on' : ''}" data-sekmeye="belge" title="${esc(b.yol)}">${ic('file')}<span>${esc(b.ad)}</span>${b.degisti ? '<i class="dot" title="Kaydedilmemiş işaret"></i>' : ''}<i class="x" data-act="belgeKapat" title="Belgeyi kapat">${ic('x')}</i></button>` : '') +
+    (b ? `<button class="tab ${D.arac !== 'giris' ? 'on' : ''}" data-sekmeye="belge" title="${esc(b.yol)}">${ic('file')}<span>${esc(b.ad)}</span>${b.degisti ? '<i class="dot" title="Kaydedilmemiş değişiklik"></i>' : ''}<i class="x" data-act="belgeKapat" title="Belgeyi kapat">${ic('x')}</i></button>` : '') +
     `<button class="tab add" data-act="dosyaAc" title="Dosya aç (Ctrl+O)">${ic('plus')}</button>`;
   $('#rail').innerHTML = ARAC_SERIDI.map((t) => t.ayrac ? '<div class="rsep"></div>' : `<button class="rbtn ${D.arac === t.id ? 'on' : ''}" data-arac-git="${t.id}" title="${t.ad}">${ic(t.ikon)}<span>${t.ad}</span></button>`).join('') +
     `<div class="grow"></div><button class="rbtn" data-act="yardim" title="Yardım (F1)">${ic('help')}<span>Yardım</span></button><button class="rbtn" data-act="ayarlar" title="Ayarlar">${ic('settings')}<span>Ayarlar</span></button>`;
@@ -2776,6 +3550,7 @@ function girisCiz() {
   const KARTLAR = [
     ['dosyaAc', 'Görüntüle ve işaretle', 'PDF açın; vurgulayın, not alın, altını çizin', 'eye', '#0ea5e9'],
     ['klasorAc', 'Klasördeki belgeleri gez', 'Bir klasörü açın, dosyalar arasında tek tıkla geçin', 'folder', '#0d9488'],
+    ['sayfalarAc', 'Sayfaları düzenle', 'Sil, döndür, sürükleyerek sırala, boş sayfaları bul', 'grid', '#7c3aed'],
   ];
   $('#center').innerHTML = `<div class="home">
     <div class="hero"><div><h2>Bugün ne yapmak istersiniz?</h2><p>Bir dosyayı ya da klasörü bu pencereye sürükleyin veya aşağıdan seçin.</p></div>${Kurulum.yuklenebilir ? `<button class="btn" data-act="yukle" title="Masaüstüne, Başlat menüsüne ya da Dock'a kendi simgesiyle eklenir; internetsiz de açılır">${ic('save')}Uygulama olarak yükle</button>` : ''}</div>
@@ -2798,6 +3573,7 @@ function girisCiz() {
 function ciz() {
   cerceveCiz();
   if (D.arac === 'giris') girisCiz();
+  else if (D.arac === 'sayfalar') Sayfalar.ciz();
   else Goruntule.ciz();
 }
 
@@ -2805,10 +3581,11 @@ async function belgeAc(b) {
   if (Belgeler.etkin && Belgeler.etkin !== b) {
     const eski = Belgeler.etkin;
     // Kaydedilmemiş işareti olmayan eski belge bellekten bırakılır (resimleri kalır)
-    if (!eski.degisti && !eski.isaretler.length) { belgeBosalt(eski); eski.bytes = null; }
+    if (baytBirakilabilir(eski)) { belgeBosalt(eski); baytBirak(eski); }
   }
   Belgeler.etkin = b;
-  D.arac = 'goruntule';
+  D.arac = D.hedefArac || (D.arac === 'sayfalar' ? 'sayfalar' : 'goruntule'); // Sayfalar'dayken dosya değişince orada kalınır
+  D.hedefArac = null;
   G.sayfa = 0;
   G.arama = b.arama || (b.arama = Goruntule.bosArama()); // her belgenin araması kendinde kalır
   Isaret.I.secili = null;
@@ -2861,8 +3638,9 @@ function yardim() {
     icerik: `<p>PDF dosyalarınızı internete yüklemeden, bu bilgisayarda görüntüleyip işaretlemenizi sağlar. Program tek bir HTML dosyasıdır; çift tıklayınca tarayıcıda açılır.</p>
       <table class="ktab">${[
         ['Ctrl O', 'Dosya aç'], ['Ctrl K', 'Komut ara'], ['Ctrl S', 'İşaretleri kaydet'], ['Ctrl F', 'Belgede ara'],
+        ['R', 'Sayfalar: sağa döndür (Shift R sola)'], ['Delete', 'Sayfalar: seçili sayfaları sil'], ['Ctrl A', 'Sayfalar: tümünü seç'],
         ['V', 'Seç'], ['H', 'Vurgula (yazı seçiliyse hemen vurgular)'], ['U', 'Altını çiz'], ['S', 'Üstünü çiz'], ['N', 'Not ekle'], ['P', 'Kalem'], ['B', 'Kutu'], ['T', 'Yazı'],
-        ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
+        ['Y', 'Alan yakala: kopyala ya da PNG kaydet'], ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
         ['PageUp PageDown', 'Önceki / sonraki sayfa'], ['Alt ← Alt →', 'Önceki / sonraki dosya'], ['Ctrl + Ctrl −', 'Yakınlaştır / uzaklaştır'], ['Ctrl 0', 'Sayfaya sığdır'],
       ].map(([k, a]) => satir(k, a)).join('')}</table>
       <p class="hint">${SURUM} · “Vergide Yapay Zekâ” eğitim serisi için hazırlanmıştır. Açık kaynak bileşenler: pdf.js (Mozilla, Apache-2.0), pdf-lib (MIT).</p>`,
@@ -2879,6 +3657,8 @@ const KOMUTLAR = () => [
   ['Dosya', 'Bu sayfayı resim olarak kaydet', 'image', '', () => Goruntule.gorselKaydet()],
   ['Dosya', 'Belgeyi kapat', 'x', '', () => belgeKapat()],
   ...Isaret.ARACLAR.map((t) => ['İşaretle', t[1], t[2], t[3], () => { D.arac = 'goruntule'; Isaret.aracSec(t[0]); }]),
+  ['Sayfalar', 'Sayfaları düzenle', 'grid', '', () => { D.arac = 'sayfalar'; ciz(); }],
+  ['Sayfalar', 'Boş sayfaları bul', 'spark', '', () => { D.arac = 'sayfalar'; ciz(); Sayfalar.bosBul(); }],
   ['Görünüm', 'Belgede ara', 'search', 'Ctrl F', () => aramayaOdaklan()],
   ['Görünüm', 'Sonraki dosya', 'arrow', 'Alt →', () => Goruntule.dosyaDegistir(1)],
   ['Görünüm', 'Önceki dosya', 'arrow', 'Alt ←', () => Goruntule.dosyaDegistir(-1)],
@@ -2938,6 +3718,7 @@ function aramayaOdaklan() {
 
 // ---- Olaylar ----
 const EYLEMLER = {
+  sayfalarAc: () => { if (Belgeler.etkin) { D.arac = 'sayfalar'; ciz(); } else { D.hedefArac = 'sayfalar'; dosyaSec(); } },
   dosyaAc: () => dosyaSec(), dosyaEkle: () => dosyaSec(), klasorAc: () => dosyaSec({ klasor: true }),
   tema: temaDegistir, palet: paletAc, ayarlar, yardim, belgeKapat: () => belgeKapat(), yukle: () => Kurulum.yukle(),
   oncekiSayfa: () => Goruntule.sayfayaGit(Math.max(0, G.sayfa - 1)),
@@ -2972,7 +3753,7 @@ function olaylariKur() {
     if (d.renk) return Isaret.renkSec(d.renk);
     if (d.sekme) { G.sagSekme = d.sekme; return Goruntule.panelCiz(); }
     if (d.nflt) { Isaret.I.filtre = d.nflt; return Goruntule.panelCiz(); }
-    if (d.kmod) { Isaret.I.kayitModu = d.kmod; depo.yaz('kayitModu', d.kmod); return Goruntule.panelCiz(); }
+    if (d.kmod) { Isaret.I.kayitModu = d.kmod; depo.yaz('kayitModu', d.kmod); return D.arac === 'sayfalar' ? ciz() : Goruntule.panelCiz(); }
     if (d.isil) return Isaret.isaretSil(Belgeler.etkin, d.isil);
     if (d.sonuc !== undefined) return Goruntule.aramaSonucunaGit(+d.sonuc);
     if (d.aid && t.closest('#insp')) { // not listesinde bir işarete tıklandı
@@ -2995,7 +3776,7 @@ function olaylariKur() {
     if (t.dataset.metin) { // not / yazı açıklaması
       const b = Belgeler.etkin, a = b?.isaretler.find((x) => x.id === t.dataset.metin);
       if (!a) return;
-      if (!t._kayitAlindi) { t._kayitAlindi = true; b.geriAl.push(JSON.stringify(b.isaretler)); b.ileriAl = []; }
+      if (!t._kayitAlindi) { t._kayitAlindi = true; Isaret.kayitNoktasi(b); }
       a.metin = t.value; b.degisti = true;
       const el = $(`.vscroll .sayfa[data-i="${a.sayfa}"]`);
       if (el) Isaret.katmanCiz(b, el);
@@ -3034,6 +3815,7 @@ function olaylariKur() {
     if (e.target.id === 'aramaKutusu' && e.key === 'Enter') { e.preventDefault(); return Goruntule.aramaSonucunaGit(G.arama.aktif + (e.shiftKey ? -1 : 1)); }
     if (yaziyor) { if (e.key === 'Escape') document.activeElement.blur(); return; }
     const b = Belgeler.etkin;
+    if (D.arac === 'sayfalar') return Sayfalar.tus(e);
     if (D.arac !== 'goruntule' || !b?.pdf) return;
     if (ctrl && k === 's') { e.preventDefault(); return Isaret.isaretleriKaydet(); }
     if (ctrl && k === 'f') { e.preventDefault(); return aramayaOdaklan(); }
@@ -3062,7 +3844,7 @@ function olaylariKur() {
   }, { passive: false });
 
   let boyutZamani;
-  addEventListener('resize', () => { clearTimeout(boyutZamani); boyutZamani = setTimeout(() => { if (D.arac === 'goruntule') { if (G.sigdir) ciz(); else Goruntule.altHizala(); } }, 180); });
+  addEventListener('resize', () => { clearTimeout(boyutZamani); boyutZamani = setTimeout(() => { if (D.arac === 'goruntule') { if (G.sigdir) ciz(); else Goruntule.altHizala(); } else if (D.arac === 'sayfalar') Goruntule.altHizala(); }, 180); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (D.tema === 'sistem') ciz(); });
   addEventListener('beforeunload', (e) => { if (Belgeler.liste.some((b) => b.degisti)) { e.preventDefault(); e.returnValue = ''; } });
 }
@@ -3078,6 +3860,7 @@ const Uygulama = { ciz, duzen, durum, mesgul, panelCiz: () => Goruntule.panelCiz
   olaylariKur();
   birakmaKur();
   Isaret.cubukKur();
+  Sayfalar.olaylariKur();
   ciz();
   try { await Motor.hazir; }
   catch (e) { console.error(e); bildirim('PDF motoru başlatılamadı. Lütfen Chrome ya da Edge ile açın.', { tur: 'hata' }); }

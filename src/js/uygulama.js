@@ -2,13 +2,14 @@
 // Uygulama kabuğu: başlık çubuğu, sekmeler, araç şeridi, Başlangıç ekranı, ayarlar, yardım,
 // komut paleti, kısayollar ve olay dağıtımı.
 
-const SURUM = 'v0.1';
+const SURUM = 'v0.2';
 const D = { arac: 'giris', tema: depo.al('tema', 'sistem'), palet: false };
 
 const ARAC_SERIDI = [
   { id: 'giris', ad: 'Başlangıç', ikon: 'home' },
   { ayrac: true },
   { id: 'goruntule', ad: 'Görüntüle', ikon: 'eye' },
+  { id: 'sayfalar', ad: 'Sayfalar', ikon: 'grid' },
 ];
 
 function temaUygula() {
@@ -20,7 +21,7 @@ function cerceveCiz() {
   $('#logo').innerHTML = ic('logo');
   const b = Belgeler.etkin;
   $('#tabs').innerHTML = `<button class="tab ${D.arac === 'giris' ? 'on' : ''}" data-sekmeye="giris">${ic('home')}<span>Başlangıç</span></button>` +
-    (b ? `<button class="tab ${D.arac !== 'giris' ? 'on' : ''}" data-sekmeye="belge" title="${esc(b.yol)}">${ic('file')}<span>${esc(b.ad)}</span>${b.degisti ? '<i class="dot" title="Kaydedilmemiş işaret"></i>' : ''}<i class="x" data-act="belgeKapat" title="Belgeyi kapat">${ic('x')}</i></button>` : '') +
+    (b ? `<button class="tab ${D.arac !== 'giris' ? 'on' : ''}" data-sekmeye="belge" title="${esc(b.yol)}">${ic('file')}<span>${esc(b.ad)}</span>${b.degisti ? '<i class="dot" title="Kaydedilmemiş değişiklik"></i>' : ''}<i class="x" data-act="belgeKapat" title="Belgeyi kapat">${ic('x')}</i></button>` : '') +
     `<button class="tab add" data-act="dosyaAc" title="Dosya aç (Ctrl+O)">${ic('plus')}</button>`;
   $('#rail').innerHTML = ARAC_SERIDI.map((t) => t.ayrac ? '<div class="rsep"></div>' : `<button class="rbtn ${D.arac === t.id ? 'on' : ''}" data-arac-git="${t.id}" title="${t.ad}">${ic(t.ikon)}<span>${t.ad}</span></button>`).join('') +
     `<div class="grow"></div><button class="rbtn" data-act="yardim" title="Yardım (F1)">${ic('help')}<span>Yardım</span></button><button class="rbtn" data-act="ayarlar" title="Ayarlar">${ic('settings')}<span>Ayarlar</span></button>`;
@@ -44,6 +45,7 @@ function girisCiz() {
   const KARTLAR = [
     ['dosyaAc', 'Görüntüle ve işaretle', 'PDF açın; vurgulayın, not alın, altını çizin', 'eye', '#0ea5e9'],
     ['klasorAc', 'Klasördeki belgeleri gez', 'Bir klasörü açın, dosyalar arasında tek tıkla geçin', 'folder', '#0d9488'],
+    ['sayfalarAc', 'Sayfaları düzenle', 'Sil, döndür, sürükleyerek sırala, boş sayfaları bul', 'grid', '#7c3aed'],
   ];
   $('#center').innerHTML = `<div class="home">
     <div class="hero"><div><h2>Bugün ne yapmak istersiniz?</h2><p>Bir dosyayı ya da klasörü bu pencereye sürükleyin veya aşağıdan seçin.</p></div>${Kurulum.yuklenebilir ? `<button class="btn" data-act="yukle" title="Masaüstüne, Başlat menüsüne ya da Dock'a kendi simgesiyle eklenir; internetsiz de açılır">${ic('save')}Uygulama olarak yükle</button>` : ''}</div>
@@ -66,6 +68,7 @@ function girisCiz() {
 function ciz() {
   cerceveCiz();
   if (D.arac === 'giris') girisCiz();
+  else if (D.arac === 'sayfalar') Sayfalar.ciz();
   else Goruntule.ciz();
 }
 
@@ -73,10 +76,11 @@ async function belgeAc(b) {
   if (Belgeler.etkin && Belgeler.etkin !== b) {
     const eski = Belgeler.etkin;
     // Kaydedilmemiş işareti olmayan eski belge bellekten bırakılır (resimleri kalır)
-    if (!eski.degisti && !eski.isaretler.length) { belgeBosalt(eski); eski.bytes = null; }
+    if (baytBirakilabilir(eski)) { belgeBosalt(eski); baytBirak(eski); }
   }
   Belgeler.etkin = b;
-  D.arac = 'goruntule';
+  D.arac = D.hedefArac || (D.arac === 'sayfalar' ? 'sayfalar' : 'goruntule'); // Sayfalar'dayken dosya değişince orada kalınır
+  D.hedefArac = null;
   G.sayfa = 0;
   G.arama = b.arama || (b.arama = Goruntule.bosArama()); // her belgenin araması kendinde kalır
   Isaret.I.secili = null;
@@ -129,8 +133,9 @@ function yardim() {
     icerik: `<p>PDF dosyalarınızı internete yüklemeden, bu bilgisayarda görüntüleyip işaretlemenizi sağlar. Program tek bir HTML dosyasıdır; çift tıklayınca tarayıcıda açılır.</p>
       <table class="ktab">${[
         ['Ctrl O', 'Dosya aç'], ['Ctrl K', 'Komut ara'], ['Ctrl S', 'İşaretleri kaydet'], ['Ctrl F', 'Belgede ara'],
+        ['R', 'Sayfalar: sağa döndür (Shift R sola)'], ['Delete', 'Sayfalar: seçili sayfaları sil'], ['Ctrl A', 'Sayfalar: tümünü seç'],
         ['V', 'Seç'], ['H', 'Vurgula (yazı seçiliyse hemen vurgular)'], ['U', 'Altını çiz'], ['S', 'Üstünü çiz'], ['N', 'Not ekle'], ['P', 'Kalem'], ['B', 'Kutu'], ['T', 'Yazı'],
-        ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
+        ['Y', 'Alan yakala: kopyala ya da PNG kaydet'], ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
         ['PageUp PageDown', 'Önceki / sonraki sayfa'], ['Alt ← Alt →', 'Önceki / sonraki dosya'], ['Ctrl + Ctrl −', 'Yakınlaştır / uzaklaştır'], ['Ctrl 0', 'Sayfaya sığdır'],
       ].map(([k, a]) => satir(k, a)).join('')}</table>
       <p class="hint">${SURUM} · “Vergide Yapay Zekâ” eğitim serisi için hazırlanmıştır. Açık kaynak bileşenler: pdf.js (Mozilla, Apache-2.0), pdf-lib (MIT).</p>`,
@@ -147,6 +152,8 @@ const KOMUTLAR = () => [
   ['Dosya', 'Bu sayfayı resim olarak kaydet', 'image', '', () => Goruntule.gorselKaydet()],
   ['Dosya', 'Belgeyi kapat', 'x', '', () => belgeKapat()],
   ...Isaret.ARACLAR.map((t) => ['İşaretle', t[1], t[2], t[3], () => { D.arac = 'goruntule'; Isaret.aracSec(t[0]); }]),
+  ['Sayfalar', 'Sayfaları düzenle', 'grid', '', () => { D.arac = 'sayfalar'; ciz(); }],
+  ['Sayfalar', 'Boş sayfaları bul', 'spark', '', () => { D.arac = 'sayfalar'; ciz(); Sayfalar.bosBul(); }],
   ['Görünüm', 'Belgede ara', 'search', 'Ctrl F', () => aramayaOdaklan()],
   ['Görünüm', 'Sonraki dosya', 'arrow', 'Alt →', () => Goruntule.dosyaDegistir(1)],
   ['Görünüm', 'Önceki dosya', 'arrow', 'Alt ←', () => Goruntule.dosyaDegistir(-1)],
@@ -206,6 +213,7 @@ function aramayaOdaklan() {
 
 // ---- Olaylar ----
 const EYLEMLER = {
+  sayfalarAc: () => { if (Belgeler.etkin) { D.arac = 'sayfalar'; ciz(); } else { D.hedefArac = 'sayfalar'; dosyaSec(); } },
   dosyaAc: () => dosyaSec(), dosyaEkle: () => dosyaSec(), klasorAc: () => dosyaSec({ klasor: true }),
   tema: temaDegistir, palet: paletAc, ayarlar, yardim, belgeKapat: () => belgeKapat(), yukle: () => Kurulum.yukle(),
   oncekiSayfa: () => Goruntule.sayfayaGit(Math.max(0, G.sayfa - 1)),
@@ -240,7 +248,7 @@ function olaylariKur() {
     if (d.renk) return Isaret.renkSec(d.renk);
     if (d.sekme) { G.sagSekme = d.sekme; return Goruntule.panelCiz(); }
     if (d.nflt) { Isaret.I.filtre = d.nflt; return Goruntule.panelCiz(); }
-    if (d.kmod) { Isaret.I.kayitModu = d.kmod; depo.yaz('kayitModu', d.kmod); return Goruntule.panelCiz(); }
+    if (d.kmod) { Isaret.I.kayitModu = d.kmod; depo.yaz('kayitModu', d.kmod); return D.arac === 'sayfalar' ? ciz() : Goruntule.panelCiz(); }
     if (d.isil) return Isaret.isaretSil(Belgeler.etkin, d.isil);
     if (d.sonuc !== undefined) return Goruntule.aramaSonucunaGit(+d.sonuc);
     if (d.aid && t.closest('#insp')) { // not listesinde bir işarete tıklandı
@@ -263,7 +271,7 @@ function olaylariKur() {
     if (t.dataset.metin) { // not / yazı açıklaması
       const b = Belgeler.etkin, a = b?.isaretler.find((x) => x.id === t.dataset.metin);
       if (!a) return;
-      if (!t._kayitAlindi) { t._kayitAlindi = true; b.geriAl.push(JSON.stringify(b.isaretler)); b.ileriAl = []; }
+      if (!t._kayitAlindi) { t._kayitAlindi = true; Isaret.kayitNoktasi(b); }
       a.metin = t.value; b.degisti = true;
       const el = $(`.vscroll .sayfa[data-i="${a.sayfa}"]`);
       if (el) Isaret.katmanCiz(b, el);
@@ -302,6 +310,7 @@ function olaylariKur() {
     if (e.target.id === 'aramaKutusu' && e.key === 'Enter') { e.preventDefault(); return Goruntule.aramaSonucunaGit(G.arama.aktif + (e.shiftKey ? -1 : 1)); }
     if (yaziyor) { if (e.key === 'Escape') document.activeElement.blur(); return; }
     const b = Belgeler.etkin;
+    if (D.arac === 'sayfalar') return Sayfalar.tus(e);
     if (D.arac !== 'goruntule' || !b?.pdf) return;
     if (ctrl && k === 's') { e.preventDefault(); return Isaret.isaretleriKaydet(); }
     if (ctrl && k === 'f') { e.preventDefault(); return aramayaOdaklan(); }
@@ -330,7 +339,7 @@ function olaylariKur() {
   }, { passive: false });
 
   let boyutZamani;
-  addEventListener('resize', () => { clearTimeout(boyutZamani); boyutZamani = setTimeout(() => { if (D.arac === 'goruntule') { if (G.sigdir) ciz(); else Goruntule.altHizala(); } }, 180); });
+  addEventListener('resize', () => { clearTimeout(boyutZamani); boyutZamani = setTimeout(() => { if (D.arac === 'goruntule') { if (G.sigdir) ciz(); else Goruntule.altHizala(); } else if (D.arac === 'sayfalar') Goruntule.altHizala(); }, 180); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (D.tema === 'sistem') ciz(); });
   addEventListener('beforeunload', (e) => { if (Belgeler.liste.some((b) => b.degisti)) { e.preventDefault(); e.returnValue = ''; } });
 }
@@ -346,6 +355,7 @@ const Uygulama = { ciz, duzen, durum, mesgul, panelCiz: () => Goruntule.panelCiz
   olaylariKur();
   birakmaKur();
   Isaret.cubukKur();
+  Sayfalar.olaylariKur();
   ciz();
   try { await Motor.hazir; }
   catch (e) { console.error(e); bildirim('PDF motoru başlatılamadı. Lütfen Chrome ya da Edge ile açın.', { tur: 'hata' }); }

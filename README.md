@@ -1,6 +1,6 @@
 # Evrak Masası
 
-Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme ve işaretleme aracı.
+Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretleme ve sayfa düzenleme aracı.
 “Vergide Yapay Zekâ” eğitim serisinin ikinci aracıdır (ilki: Mükellef Kasası).
 
 - **Tek tıkla yüklenir:** Chrome ya da Edge'den kendi simgesi ve penceresiyle bir uygulama gibi yüklenir. İsterseniz tek dosyalık sürümü (`Evrak-Masasi.html`) çift tıklayarak da açabilirsiniz.
@@ -32,8 +32,9 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme ve işaretl
 
 1. Bir PDF'i ya da bütün bir klasörü pencereye sürükleyin (veya **Dosya aç / Klasör aç**).
 2. Klasör açtıysanız dosyalar alttaki şeritte listelenir; **Alt + ← / →** ile dosyalar arasında geçebilirsiniz.
+3. Sayfaları silmek, döndürmek ya da sıralamak için soldaki **Sayfalar** aracına geçin.
 
-### Sürüm 0.1'de neler var?
+### Neler var? (sürüm 0.2)
 
 | Özellik | Açıklama |
 |---|---|
@@ -44,14 +45,31 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme ve işaretl
 | Notlar paneli | Tüm işaretler sayfaya göre listelenir; kim, ne zaman, işaretlenen yazı, açıklama |
 | Kaydetme | **Düzenlenebilir** (Acrobat, Edge, Mac Önizleme'de not olarak görünür; Evrak Masası'nda yeniden açınca düzenlenebilir) ya da **Sayfaya göm** (kalıcı) |
 | Excel | Klasördeki tüm notları tek Excel dosyasına aktarma |
+| **Sayfalar** (0.2) | Sayfaları küçük resim olarak görme; seçili sayfaları silme, sağa/sola döndürme, sürükleyerek sıralama; her adım geri alınabilir. İşaretler sayfasıyla birlikte taşınır ve döner; işaretli sayfa silinmeden önce sorulur. |
+| **Boş sayfa bul** (0.2) | Çift taraflı taramanın boş arka yüzlerini bulur (toz ve arkadan geçen yazı gölgesi boş sayılır); siz onaylamadan silmez |
+| **Alan yakala** (0.2) | Sayfada bir alan çizin; panoya resim olarak kopyalayın (WhatsApp, e-posta, Word'e yapıştırılır) ya da PNG kaydedin. Yüksek çözünürlüklü çizilir, işaretler de içindedir. |
 
-Yazıyı seçip **H** tuşuna basmak onu hemen vurgular. Tüm kısayollar için programda **F1**.
+Döndürme sayfayı yeniden çizmez, yalnızca yönünü değiştirir: yazı seçilebilir kalır, kalite düşmez. Silinen sayfaların verisi dosyadan da atılır.
+
+#### 0.2'deki düzeltmeler
+
+- İşaretler kaldırıldıktan sonra da dosya kaydedilebiliyor (önceden "Kaydedilecek işaret yok" diyordu).
+- Klasördeki dosyalar arasında geçerken alttaki şerit bir an sayfanın ortasında görünmüyor.
+- Şerit küçültülünce sağ alttaki "İşaretler nasıl kaydedilsin?" bölümü yerinde kalıyor.
+- Çift tıklanarak açılan tek dosyalık sürümde klasörü pencereye sürükleyince "Dosya seçilmedi" uyarısı çıkmıyor.
+- Yan ya da ters gelen (döndürülmüş) sayfalarda yazı seçilip işaretlenebiliyor.
+
+Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar. Sayfalar aracında **R** sağa, **Shift + R** sola döndürür, **Delete** siler, **Ctrl/Cmd + Z** geri alır. Tüm kısayollar için programda **F1**.
 
 ### Bilinen sınırlar
 
 - Şifreli PDF'ler açılabilir ama üzerine işaret kaydedilemez.
 - Taranmış (yalnızca resimden oluşan) sayfalarda yazı seçilemez; vurgu dikdörtgen olarak çizilir.
 - Başka programlarla eklenmiş notlar görüntülenir ve listelenir, ama burada değiştirilemez.
+- Şifreli PDF'lerde sayfalar düzenlenemez.
+- İşaretli bir sayfa döndürülünce not simgesi ve yazı kutuları dik kalır (yerleri sayfayla birlikte döner).
+- Silinen bir sayfayı gösteren yer imi (içindekiler bağlantısı) çalışmaz.
+- "Boş sayfa bul" bir öneridir: silmeden önce bulunan sayfalara bakın.
 - Chrome ve Edge'de denenmiştir. Safari ve Firefox'ta denenmedi.
 
 ## Kullanılan istemler
@@ -83,7 +101,7 @@ node derle.js        # src/ + lib/ → dist/Evrak-Masasi.html (tek dosya) ve doc
 
 - `src/` kaynak dosyalar (ayrı ayrı okunabilsin diye), `lib/` kütüphaneler, `derle.js` hepsini tek dosyada birleştirir.
 - Program çift tıklanarak (`file://`) açıldığı için pdf.js özel bir yolla yüklenir; ayrıntı `src/js/motor.js` başında.
-- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576). `test/e2e.js` programı uçtan uca dener, `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
+- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576); `test/tarama.js` uydurma çift taraflı tarama belgesini (`Tarama_Cift_Tarafli.pdf`: boş arka yüzler, ters ve yan sayfalar) üretir. `test/e2e.js` programı uçtan uca dener, `test/sayfalar.js` Sayfalar aracını, alan yakalamayı ve 0.2 düzeltmelerini, `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
 
 ## Lisanslar
 

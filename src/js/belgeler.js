@@ -14,6 +14,9 @@ function belgeOlustur(dosya) {
     id: ++belgeSayaci, ad: dosya.name, yol: dosya.webkitRelativePath || dosya._yol || dosya.name, boyut: dosya.size, dosya,
     bytes: null, pdf: null, sayfaSayisi: null, boyutlar: null, kapak: null, kucukler: [], metinler: [],
     isaretler: [], digerNotlar: null, degisti: false, sifreli: false, hata: null, geriAl: [], ileriAl: [], yukleniyor: null,
+    // Sayfa düzeni (Sayfalar aracı): kaynak = ilk açılıştaki baytlar (işaretler ayıklanmış),
+    // duzen = [{k: kaynaktaki sayfa, r: ek dönüş}], uygulanan = bytes/pdf'in hangi düzene göre kurulduğu.
+    kaynak: null, duzen: null, uygulanan: null, kboyut: null, kres: [], bos: {},
   };
 }
 
@@ -45,17 +48,26 @@ async function kaydedilmemisOnay(liste) {
   const kirli = liste.filter((b) => b.degisti);
   if (!kirli.length) return true;
   const r = await pencere({
-    baslik: 'Kaydedilmemiş işaretler var',
-    icerik: `<p>${kirli.length === 1 ? `<b>${esc(kirli[0].ad)}</b> dosyasında` : `<b>${kirli.length} dosyada</b>`} kaydedilmemiş işaret var. Devam ederseniz kaybolur.</p>`,
+    baslik: 'Kaydedilmemiş değişiklikler var',
+    icerik: `<p>${kirli.length === 1 ? `<b>${esc(kirli[0].ad)}</b> dosyasında` : `<b>${kirli.length} dosyada</b>`} kaydedilmemiş değişiklik var (işaret ya da sayfa düzeni). Devam ederseniz kaybolur.</p>`,
     dugmeler: [{ yazi: 'Vazgeç', deger: false }, { yazi: 'Kaydetmeden devam et', tehlike: true, birincil: true, deger: true }],
   });
   return !!r;
 }
 
 function belgeBosalt(b) {
-  try { b.pdf?.destroy(); } catch { /* */ }
+  Motor.birak(b.pdf);
   b.pdf = null;
 }
+// Sayfa düzeni ilk açılıştaki gibi mi (silinen, taşınan, döndürülen sayfa yok)?
+function duzenDuz(b) {
+  return !b.duzen || (b.duzen.length === b.kboyut.length && b.duzen.every((d, i) => d.k === i && !(d.r % 360)));
+}
+// Etkin olmayan belgenin baytları bellekten bırakılabilir mi? (sonra dosyadan yeniden okunur)
+function baytBirakilabilir(b) {
+  return !b.degisti && !b.isaretler.length && duzenDuz(b);
+}
+function baytBirak(b) { b.bytes = null; b.kaynak = null; }
 
 // Belgeyi pdf.js ile açar; sayfa ölçülerini ve önceki Evrak Masası işaretlerini hazırlar.
 function belgeYukle(b) {
@@ -65,6 +77,7 @@ function belgeYukle(b) {
     try {
       if (!b.bytes) b.bytes = new Uint8Array(await b.dosya.arrayBuffer());
       if (!b.ayiklandi) { b.ayiklandi = true; await isaretleriAyikla(b); }
+      if (!b.kaynak) b.kaynak = b.bytes;
       const pdf = await Motor.ac(b.bytes, (yanlis) => sifreSor(b, yanlis));
       b.sifreli = pdf._sifreli;
       if (!b.boyutlar) {
@@ -75,6 +88,11 @@ function belgeYukle(b) {
         }
       }
       b.sayfaSayisi = pdf.numPages;
+      if (!b.duzen) { // ilk açılış: düzen = kaynaktaki sıra
+        b.kboyut = b.boyutlar.map((d) => ({ ...d }));
+        b.duzen = b.boyutlar.map((_, k) => ({ k, r: 0 }));
+        b.uygulanan = JSON.stringify(b.duzen);
+      }
       b.pdf = pdf;
       b.hata = null;
       return pdf;
@@ -100,12 +118,73 @@ async function sifreSor(b, yanlis) {
   });
 }
 
+// ---- Sayfa düzenini uygulama ----
+// Düzen değiştiyse kaynak baytlardan yeni PDF kurulur (pdf-lib, aynı belge içinde: yer imleri, form
+// alanları ve belge bilgileri korunur) ve pdf.js'te yeniden açılır. Düzen değişmediyse hiçbir şey yapmaz.
+function duzenEski(b) { return !!b.duzen && b.uygulanan !== JSON.stringify(b.duzen); }
+async function duzenHazir(b) {
+  if (!duzenEski(b)) return belgeYukle(b);
+  if (b._uyguluyor) return b._uyguluyor;
+  b._uyguluyor = (async () => {
+    const anahtar = JSON.stringify(b.duzen);
+    const bytes = duzenDuz(b) ? b.kaynak : await duzenBaytlari(b.kaynak, b.duzen);
+    belgeBosalt(b);
+    Object.assign(b, { bytes, uygulanan: anahtar, boyutlar: null, metinler: [], kucukler: [], kapak: null, _kapakIstendi: false, digerNotlar: null, arama: null });
+    return belgeYukle(b);
+  })();
+  try { return await b._uyguluyor; } finally { b._uyguluyor = null; }
+}
+
+async function duzenBaytlari(kaynak, duzen) {
+  const { PDFDocument, degrees } = PDFLib;
+  const doc = await PDFDocument.load(kaynak, { updateMetadata: false });
+  const sayfalar = doc.getPages();
+  const istenen = duzen.map((d) => d.k);
+  let simdiki = sayfalar.map((_, k) => k);
+  // 1) Silinenler (sondan başa)
+  for (let i = simdiki.length - 1; i >= 0; i--) if (!istenen.includes(simdiki[i])) { doc.removePage(i); simdiki.splice(i, 1); }
+  // 2) Sıra: her yere istenen sayfa getirilir
+  istenen.forEach((k, i) => {
+    const j = simdiki.indexOf(k);
+    if (j === i) return;
+    doc.removePage(j); simdiki.splice(j, 1);
+    doc.insertPage(i, sayfalar[k]); simdiki.splice(i, 0, k);
+  });
+  // 3) Dönüş: kaynaktaki açıya eklenir (yalnızca sayfanın yönü değişir; içerik yeniden çizilmez)
+  duzen.forEach((d) => {
+    if (!(d.r % 360)) return;
+    const s = sayfalar[d.k];
+    s.setRotation(degrees((((s.getRotation().angle + d.r) % 360) + 360) % 360));
+  });
+  artiklariAt(doc);
+  return doc.save({ useObjectStreams: false });
+}
+
+// Silinen sayfaların artık nesnelerini atar: pdf-lib kendisi atmıyor, dosya küçülmüyordu.
+// Belgenin kökünden ulaşılabilen nesneler işaretlenir, gerisi silinir.
+function artiklariAt(doc) {
+  const { PDFRef, PDFDict, PDFArray, PDFStream } = PDFLib;
+  const ctx = doc.context, gorulen = new Set(), yigin = [];
+  const t = ctx.trailerInfo;
+  [t.Root, t.Info, t.Encrypt, t.ID].forEach((o) => o && yigin.push(o));
+  while (yigin.length) {
+    let o = yigin.pop();
+    if (o instanceof PDFRef) { if (gorulen.has(o.tag)) continue; gorulen.add(o.tag); o = ctx.lookup(o); if (!o) continue; }
+    if (o instanceof PDFStream) o = o.dict;
+    if (o instanceof PDFDict) for (const [, v] of o.entries()) yigin.push(v);
+    else if (o instanceof PDFArray) for (const v of o.asArray()) yigin.push(v);
+  }
+  for (const [ref] of ctx.enumerateIndirectObjects()) if (!gorulen.has(ref.tag)) ctx.delete(ref);
+}
+
 // Sayfayı küçük resim olarak çizer (JPEG adresi döner). genislik: CSS pikseli.
-async function sayfaResmi(b, i, genislik) {
+// donus verilirse sayfa o açıyla çizilir (Sayfalar aracı kaynaktaki yönüyle çizip CSS ile döndürür).
+async function sayfaResmi(b, i, genislik, donus = null) {
   const pdf = await belgeYukle(b);
   const sayfa = await pdf.getPage(i + 1);
-  const vp1 = sayfa.getViewport({ scale: 1 });
-  const vp = sayfa.getViewport({ scale: (genislik * 2) / vp1.width });
+  const rotation = donus == null ? sayfa.rotate : donus;
+  const vp1 = sayfa.getViewport({ scale: 1, rotation });
+  const vp = sayfa.getViewport({ scale: (genislik * 2) / vp1.width, rotation });
   const c = document.createElement('canvas');
   c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
   const ctx = c.getContext('2d');
@@ -129,7 +208,7 @@ function kapakHazirla(b) {
   kuyruga(async () => {
     try {
       b.kapak = await sayfaResmi(b, 0, 64);
-      if (b !== Belgeler.etkin && !b.degisti) { belgeBosalt(b); if (!b.isaretler.length) b.bytes = null; }
+      if (b !== Belgeler.etkin && !b.degisti) { belgeBosalt(b); if (baytBirakilabilir(b)) baytBirak(b); }
     } catch { /* hata b.hata'da */ }
     Seritler.kartYenile(b);
   });
@@ -155,6 +234,16 @@ function dosyaSec({ klasor = false } = {}) {
 }
 
 // ---- Sürükle-bırak (dosya ve klasör) ----
+// Klasör tutamacının içindeki bütün dosyalar (alt klasörler dahil)
+async function tutamacOku(klasor, yol) {
+  const sonuc = [];
+  for await (const h of klasor.values()) {
+    if (h.kind === 'file') { const f = await h.getFile(); f._yol = yol + f.name; sonuc.push(f); }
+    else if (h.kind === 'directory') sonuc.push(...(await tutamacOku(h, yol + h.name + '/')));
+  }
+  return sonuc;
+}
+
 async function girdiOku(giris, yol = '') {
   if (giris.isFile) {
     return new Promise((coz) => giris.file((f) => { f._yol = yol + f.name; coz([f]); }, () => coz([])));
@@ -180,15 +269,34 @@ function birakmaKur() {
   addEventListener('dragenter', (e) => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; sayac++; kaplama.classList.add('on'); });
   addEventListener('dragleave', () => { if (--sayac <= 0) { sayac = 0; kaplama.classList.remove('on'); } });
   addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+  // Bırakılan klasörün içi önce tarayıcının dosya erişim yöntemiyle (getAsFileSystemHandle) okunur.
+  // Eski yöntem (webkitGetAsEntry → readEntries), çift tıklanan file:// sayfasında Chrome'da
+  // "EncodingError" verip boş dönüyordu: klasör bırakınca "Dosya seçilmedi" uyarısı çıkıyordu.
   addEventListener('drop', async (e) => {
     if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
     e.preventDefault(); sayac = 0; kaplama.classList.remove('on');
-    const girisler = [...e.dataTransfer.items].map((it) => it.webkitGetAsEntry?.()).filter(Boolean);
-    const klasorGiris = girisler.find((g) => g.isDirectory);
-    let dosyalar = [];
-    if (girisler.length) for (const g of girisler) dosyalar.push(...(await girdiOku(g)));
-    else dosyalar = [...e.dataTransfer.files];
-    if (klasorGiris) dosyalariEkle(dosyalar, { klasor: klasorGiris.name, degistir: true });
+    // DataTransfer ilk await'ten sonra boşalır: her şey şimdi alınır
+    const ogeler = [...e.dataTransfer.items].filter((it) => it.kind === 'file');
+    const tutamacSozleri = ogeler.map((it) => { try { return it.getAsFileSystemHandle?.() || null; } catch { return null; } });
+    const girisler = ogeler.map((it) => it.webkitGetAsEntry?.()).filter(Boolean);
+    const duzDosyalar = [...e.dataTransfer.files];
+    let dosyalar = [], klasorAdi = null;
+    const tutamaclar = (await Promise.all(tutamacSozleri.map((p) => p && p.catch(() => null)))).filter(Boolean);
+    try {
+      for (const h of tutamaclar) {
+        if (h.kind === 'directory') { klasorAdi ??= h.name; dosyalar.push(...(await tutamacOku(h, h.name + '/'))); }
+        else { const f = await h.getFile(); f._yol = f.name; dosyalar.push(f); }
+      }
+    } catch (er) { console.warn('Klasör tutamaçla okunamadı, eski yönteme geçiliyor:', er); dosyalar = []; }
+    if (!dosyalar.length && girisler.length) { // tutamaç desteklenmiyorsa eski yöntem
+      klasorAdi = girisler.find((g) => g.isDirectory)?.name || null;
+      for (const g of girisler) dosyalar.push(...(await girdiOku(g)));
+    }
+    if (!dosyalar.length && !klasorAdi) dosyalar = duzDosyalar;
+    if (!dosyalar.length && klasorAdi) {
+      return bildirim(`“${klasorAdi}” klasörü okunamadı. Başlangıç ekranındaki “Klasör aç” düğmesiyle açabilirsiniz.`, { tur: 'hata' });
+    }
+    if (klasorAdi) dosyalariEkle(dosyalar, { klasor: klasorAdi, degistir: true });
     else dosyalariEkle(dosyalar, { degistir: false });
   });
 }

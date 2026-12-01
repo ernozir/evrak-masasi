@@ -40,7 +40,7 @@ const kontrol = (ad, kosul, ek = '') => { if (kosul) { gecti++; console.log('  �
   await p.click('.fcard[title*="Ekim_2026_KDV"]');
   await p.waitForFunction(() => Belgeler.etkin.ad.startsWith('Ekim') && document.querySelector('.vscroll .sayfa[data-i="0"] .textLayer span'), null, { timeout: 10000 });
   await bekle(600);
-  kontrol('Klasördeki 12 PDF şeritte (txt atlandı)', (await p.$$('.fcard')).length === 12, (await p.$$('.fcard')).length);
+  kontrol('Klasördeki 13 PDF şeritte (txt atlandı)', (await p.$$('.fcard')).length === 13, (await p.$$('.fcard')).length);
   kontrol('İlk belge 8 sayfa', (await p.$$('.vscroll .sayfa')).length === 8);
   kontrol('Klasör adı şeritte', (await p.textContent('.fhead .crumb')).includes('Ornek_Tekstil_2026-10'));
   await p.waitForFunction(() => document.querySelectorAll('.fcard img').length >= 6, null, { timeout: 15000 }).catch(() => {});
