@@ -15,6 +15,12 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 
 ▶️ **https://www.youtube.com/watch?v=FdwSnbLfboU**
 
+**Bölüm 2:** Sayfalar aracı. Taranmış bir PDF dosyasındaki boş sayfaları bulup silmeyi, ters ya da yan sayfaları tek tuşla döndürmeyi, sayfaları sürükleyerek sıralamayı ve Alan yakala ile sayfanın bir bölümünü resim olarak kopyalamayı gösteriyoruz. İlk bölümden sonra fark ettiğimiz üç aksaklık ve düzeltmeleri de bu bölümde.
+
+[![Vergide Yapay Zekâ – Evrak Masası #2: Taranmış PDF'te boş sayfaları silin, ters sayfaları düzeltin](docs/video2-kapak.png)](https://www.youtube.com/watch?v=nBZK0FAqd2w)
+
+▶️ **https://www.youtube.com/watch?v=nBZK0FAqd2w**
+
 ## Kurulum: uygulama olarak yükleyin (önerilen)
 
 1. Chrome ya da Edge ile **https://ernozir.github.io/evrak-masasi/** adresini açın.
@@ -89,6 +95,28 @@ Programın kodu [Claude](https://claude.ai) ile üretildi. Videoda gösterilen i
 > Görüntüleme ekranında birden fazla dosya ya da bir klasör açıp dosyalar arasında geçebileceğimiz bir şerit olsun. Ofislerde vurgulama, altını çizme ve not alma çok kullanılıyor; bunları da ekleyelim.
 
 Bu istemlerde dikkat ettiğimiz şeyler: **amacı açıkça yazmak** (herkes açabilsin, internetsiz çalışsın, belgeler bilinmeyen sitelere gitmesin), **istediğimiz araçları sayıp Claude'un önerisini de istemek**, kod yazmadan önce **yapılabilir olup olmadığını sormak** ve **ofiste gerçekten ne kullanılıyorsa onu istemek** (vurgulama, altını çizme, not). Bu yüzden PDF dosyalarını ekrana çizen iki kütüphane (pdf.js, pdf-lib) internetten yüklenmiyor, programın içine gömülü. Claude programı uydurma belgelerle (`test/`) denedi.
+
+### Bölüm 2'de kullanılan istemler (v0.2)
+
+Numaralandırma Bölüm 1'den devam ediyor. Bu istemler de izleyiciye örnek olsun diye sadeleştirildi.
+
+**İstem 3: Sayfalar aracı**
+
+> Evrak Masası'na yeni bir araç ekleyelim: Sayfalar. Açık belgenin bütün sayfalarını küçük resim olarak görelim. Sayfaları seçip silebilelim, sağa ya da sola döndürebilelim ve sürükleyerek sırasını değiştirebilelim. Yanlışlıkla yapılan her işlem geri alınabilsin. Daha önce eklediğimiz vurgular ve notlar sayfalarıyla birlikte yer değiştirsin; işaretli bir sayfayı silmeden önce bize sorsun. Kaydederken asıl dosyanın üzerine kendiliğinden yazmasın.
+
+**İstem 4: boş sayfa ve deneme**
+
+> Ofislerde çift taraflı taramada araya boş sayfalar giriyor, bazı sayfalar da ters ya da yan geliyor. Boş görünen sayfaları bulsun ama kendiliğinden silmesin; hangilerini bulduğunu gösterip bize sorsun. Taranmış boş sayfada hafif lekeler ya da arkadan geçen yazı gölgesi olabilir, bunlar da boş sayılsın. Uydurma bir tarama belgesi hazırlayıp dene; önceki özellikler bozulmasın.
+
+**İstem 5: fark ettiklerimiz (hata bildirmeye örnek)**
+
+> Önceki sürümde üç şey fark ettim. Bir: İşaretli bir PDF dosyasını kaydettim, sonra işaretleri kaldırdım; artık işaret olmadığı için kaydedemiyorum. İki: Klasördeki dosyalar arasında geçerken alttaki dosya şeridi bir an sayfanın ortasında görünüyor, belge açılınca yerine gidiyor. Üç: Şeridi küçültünce yanındaki "İşaretler nasıl kaydedilsin?" bölümü biraz aşağı kayıyor. Bunları düzelt; bir daha olmasın diye testlere de ekle.
+
+**İstem 6: alan yakala**
+
+> PDF görüntüleme ekranına bir yakalama aracı da ekleyelim: sayfada hızlıca bir alan çizip o kısmı alalım. İstersek panoya kopyalayalım, istersek resim olarak kaydedelim. Vurgularımız da resimde görünsün.
+
+Bu istemlerde dikkat ettiğimiz şeyler: **istediklerimizi tek tek saymak**, **güvenlik sınırını yazmak** (sormadan silmesin, asıl dosyanın üzerine yazmasın), **ofisteki gerçek derdi anlatmak** (çift taraflı tarama), **önceki özellikler bozulmasın demek** ve hata bildirirken **ne yaptığımızı ve ne olduğunu adım adım yazmak**. Claude programı uydurma bir tarama belgesiyle (`test/tarama.js`) denedi; Sayfalar testinde (`test/sayfalar.js`) 52 kontrol var.
 
 ## Geliştirme
 
