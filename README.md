@@ -21,6 +21,12 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 
 ▶️ **https://www.youtube.com/watch?v=nBZK0FAqd2w**
 
+**Bölüm 3:** Birleştir ve Fotoğraftan PDF. Beyanname, tahakkuk ve ödeme dekontunu tanıyıp doğru sırayla tek dosyada toplamayı, dosya adını vergi kimlik numarası ve dönemden önermeyi, yer imlerini ve fiş fotoğrafını kesip düzeltip PDF'e çevirmeyi gösteriyoruz. Son açılan dosyalar ve geçen sürümden düzelttiğimiz iki küçük şey de bu bölümde.
+
+[![Vergide Yapay Zekâ – Evrak Masası #3: Fiş fotoğrafından düzgün PDF, beyanname + tahakkuk + dekont tek dosyada](docs/video3-kapak.png)](https://www.youtube.com/watch?v=2kBGtz3_Qy0)
+
+▶️ **https://www.youtube.com/watch?v=2kBGtz3_Qy0**
+
 ## Kurulum: uygulama olarak yükleyin (önerilen)
 
 1. Chrome ya da Edge ile **https://ernozir.github.io/evrak-masasi/** adresini açın.
@@ -135,6 +141,24 @@ Numaralandırma Bölüm 1'den devam ediyor. Bu istemler de izleyiciye örnek ols
 > PDF görüntüleme ekranına bir yakalama aracı da ekleyelim: sayfada hızlıca bir alan çizip o kısmı alalım. İstersek panoya kopyalayalım, istersek resim olarak kaydedelim. Vurgularımız da resimde görünsün.
 
 Bu istemlerde dikkat ettiğimiz şeyler: **istediklerimizi tek tek saymak**, **güvenlik sınırını yazmak** (sormadan silmesin, asıl dosyanın üzerine yazmasın), **ofisteki gerçek derdi anlatmak** (çift taraflı tarama), **önceki özellikler bozulmasın demek** ve hata bildirirken **ne yaptığımızı ve ne olduğunu adım adım yazmak**. Claude programı uydurma bir tarama belgesiyle (`test/tarama.js`) denedi; Sayfalar testinde (`test/sayfalar.js`) 52 kontrol var.
+
+### Bölüm 3'te kullanılan istemler (v0.3)
+
+Numaralandırma Bölüm 2'den devam ediyor. Bu istemler de izleyiciye örnek olsun diye sadeleştirildi.
+
+**İstem 7: Birleştir ve beyanname paketi**
+
+> Evrak Masası'na Birleştir aracını ekleyelim. Birden çok PDF dosyasını ve fotoğrafı ekleyip sürükleyerek sıralayalım, istersek bir dosyanın yalnızca bazı sayfalarını alalım. Ofiste en sık yaptığımız iş beyanname, tahakkuk ve ödeme dekontunu tek dosyada toplamak: dosyaları tanıyıp bu sıraya kendisi koysun. Dosya adını vergi kimlik numarası, dönem ve beyanname türünden önersin, örneğin 4820193576_2026-10_KDV_Paketi.pdf. Her dosya için yer imi eklesin. Asıl dosyalar değişmesin; e-imzalı bir dosya varsa birleştirince imzanın geçersiz olacağını söylesin.
+
+**İstem 8: Fotoğraftan PDF**
+
+> Müşteriler fiş ve dekontları çoğu zaman telefonla çekip gönderiyor: fotoğraflar eğri, masa görünüyor, kâğıt soluk. Fotoğraftan PDF aracında fişin kenarlarını bulup kessin, düzeltsin; kâğıdı beyazlatıp yazıyı koyulaştıran bir görünüm olsun. Fotoğraflar hiçbir siteye ya da servise gönderilmesin. Köşeleri yanlış bulursa elle düzeltebilelim. Bir sayfaya birden çok fiş koyabilelim. Uydurma fiş fotoğraflarıyla dene; önceki özellikler bozulmasın.
+
+**İstem 9: son açılan dosyalar**
+
+> Başlangıç ekranında son açtığım dosyaları göreyim, tıklayınca açılsın. Bu özellik ayarlardan açılsın, varsayılan kapalı olsun; dosyaların kendisi değil, yalnızca adları hatırlansın.
+
+Bu istemlerde dikkat ettiğimiz şeyler: **ofisteki iş sırasını anlatmak** (beyanname → tahakkuk → dekont), **örnek vermek** (dosya adı), **gerçek hayattaki kötü girdiyi tarif etmek** (eğri, masası görünen, soluk fotoğraf), **gizlilik ve güvenlik sınırını yazmak** (fotoğraf hiçbir yere gönderilmesin, asıl dosya değişmesin, son açılanlar varsayılan kapalı) ve **yanılırsa elle düzeltme payı istemek**. Claude programı uydurma belgeler ve uydurma fiş fotoğraflarıyla (`test/fotograf.js`, `test/ornek-foto/`) denedi; Birleştir ve Fotoğraftan PDF testinde (`test/birlestir.js`) 67 kontrol var.
 
 ## Geliştirme
 
