@@ -205,8 +205,13 @@ async function icBaglanti(a) {
   const b = Belgeler.etkin, el = a.closest('.sayfa'), L = a.closest('.blayer');
   const link = L?._linkler?.[+a.dataset.ic];
   if (!b?.pdf || !link) return;
+  await hedefeGit(b, link.dest);
+  void el;
+}
+// PDF içi hedefe (bağlantı ya da yer imi) git: [sayfa, /XYZ, x, y, …] ya da adlandırılmış hedef
+async function hedefeGit(b, dest) {
   try {
-    const hedef = typeof link.dest === 'string' ? await b.pdf.getDestination(link.dest) : link.dest;
+    const hedef = typeof dest === 'string' ? await b.pdf.getDestination(dest) : dest;
     if (!hedef) return;
     const i = typeof hedef[0] === 'object' ? await b.pdf.getPageIndex(hedef[0]) : hedef[0];
     let y = 0;
@@ -218,7 +223,6 @@ async function icBaglanti(a) {
     sc.scrollTo({ top: hedefEl.offsetTop + y * G.olcek - 14, behavior: 'smooth' });
     G.sayfa = i; sayfaGostergesi();
   } catch (e) { console.warn('Bağlantı hedefi bulunamadı', e); bildirim('Bağlantının hedefi bulunamadı.', { tur: 'bilgi' }); }
-  void el;
 }
 
 function sayfayaGit(i, yumusak = true) {
@@ -240,13 +244,37 @@ function sayfaGostergesi() {
 }
 
 // ---- Küçük resimler ----
+// Yer imleri (içindekiler) düz listeye çevrilir: [{ad, dest, d: derinlik}]
+function anahatDuz(liste, d = 0, sonuc = []) {
+  for (const x of liste || []) { sonuc.push({ ad: x.title, dest: x.dest, d }); anahatDuz(x.items, d + 1, sonuc); }
+  return sonuc;
+}
 function kucuklerCiz(b) {
   const L = $('#left');
-  const imza = b.id + ':' + b.uygulanan; // sayfa düzeni değişince küçük resimler yeniden çizilir
+  if (b.anahat === null && !b._anahatIstendi) { // yer imleri bir kez okunur
+    b._anahatIstendi = true;
+    b.pdf.getOutline().then((o) => { b.anahat = anahatDuz(o); }).catch(() => { b.anahat = []; })
+      .finally(() => { if (b === Belgeler.etkin && D.arac === 'goruntule') kucuklerCiz(b); });
+  }
+  const yerImi = b.anahat?.length > 0, sekme = yerImi && b.solSekme === 'yerimi' ? 'yerimi' : 'sayfa';
+  const imza = b.id + ':' + b.uygulanan + ':' + sekme + ':' + (b.anahat?.length ?? '-'); // sayfa düzeni değişince küçük resimler yeniden çizilir
+  const gizle = `<button class="tb icon" data-act="solPanel" title="Sayfalar panelini gizle">${ic('chev').replace('<svg', '<svg style="transform:rotate(90deg)"')}</button>`;
+  const duzenle = `<button class="tb icon lduz" data-arac-git="sayfalar" title="Sayfaları düzenle: sil, döndür, sırala">${ic('grid')}</button>`;
+  const baslik = yerImi
+    ? `<div class="ph lhead"><span class="lsek"><button class="${sekme === 'sayfa' ? 'on' : ''}" data-lsek="sayfa" title="${b.sayfaSayisi} sayfa">Sayfalar</button><button class="${sekme === 'yerimi' ? 'on' : ''}" data-lsek="yerimi" title="${b.anahat.length} yer imi">Yer imleri</button></span><span class="row" style="gap:0">${duzenle}${gizle}</span></div>`
+    : `<div class="ph lhead"><span>Sayfalar · ${b.sayfaSayisi}</span><span class="row" style="gap:0">${duzenle}${gizle}</span></div>`;
+  if (sekme === 'yerimi') {
+    if (L._imza !== imza) {
+      L._imza = imza;
+      G.kucukGozlemci?.disconnect();
+      L.innerHTML = baslik + `<div class="ylist">${b.anahat.map((x, i) => `<button class="ybag" data-yi="${i}" style="padding-left:${8 + x.d * 14}px" title="${esc(x.ad)}">${ic(x.d ? 'chev' : 'file')}${/ · /.test(x.ad) ? `<span class="yiki"><b>${esc(x.ad.split(' · ')[0])}</b><small>${esc(x.ad.split(' · ').slice(1).join(' · '))}</small></span>` : `<span>${esc(x.ad)}</span>`}</button>`).join('')}</div>`;
+    }
+    return;
+  }
   if (L._imza !== imza) {
     L._imza = imza;
     G.kucukGozlemci?.disconnect();
-    L.innerHTML = `<div class="ph lhead"><span>Sayfalar · ${b.sayfaSayisi}</span><span class="row" style="gap:2px"><button class="tb sm lduz" data-arac-git="sayfalar" title="Sayfaları düzenle: sil, döndür, sırala">${ic('grid')}Düzenle</button><button class="tb icon" data-act="solPanel" title="Sayfalar panelini gizle">${ic('chev').replace('<svg', '<svg style="transform:rotate(90deg)"')}</button></span></div><div class="thumbs">${b.boyutlar.map((d, i) => `<button class="thumb" data-goto="${i}"><span class="kres" style="aspect-ratio:${d.w}/${d.h}">${b.kucukler[i] ? `<img src="${b.kucukler[i]}" alt="">` : ''}</span><small><span>${i + 1}</span><i class="tnb"></i></small></button>`).join('')}</div>`;
+    L.innerHTML = baslik + `<div class="thumbs">${b.boyutlar.map((d, i) => `<button class="thumb" data-goto="${i}"><span class="kres" style="aspect-ratio:${d.w}/${d.h}">${b.kucukler[i] ? `<img src="${b.kucukler[i]}" alt="">` : ''}</span><small><span>${i + 1}</span><i class="tnb"></i></small></button>`).join('')}</div>`;
     G.kucukGozlemci = new IntersectionObserver((gs) => {
       for (const g of gs) {
         if (!g.isIntersecting) continue;
@@ -534,4 +562,6 @@ function dosyaDegistir(yon) {
   belgeAc(l[(i + yon + l.length) % l.length]);
 }
 
-const Goruntule = { seritHTML, Seritler, ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };
+function solSekme(sekme) { const b = Belgeler.etkin; if (!b) return; b.solSekme = sekme; kucuklerCiz(b); }
+function yerImineGit(i) { const b = Belgeler.etkin, x = b?.anahat?.[i]; if (x) hedefeGit(b, x.dest); }
+const Goruntule = { seritHTML, Seritler, ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, solSekme, yerImineGit, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };

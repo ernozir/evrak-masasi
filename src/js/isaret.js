@@ -704,6 +704,7 @@ async function excelAktar() {
 const Isaret = {
   I, ARACLAR, RENKLER, TURLER, olaylariKur, cubukKur, cubukGizle, katmanCiz, tumKatmanlariCiz, panelNotlar, panelAlt,
   gomuluBaytlar: (b) => pdfeYaz(b, 'gom'), // Alan yakala: işaretleri resme katmak için
+  kayitBaytlari: (b, mod) => pdfeYaz(b, mod), // Birleştir: açık belgenin işaretleri seçili kayıt biçimiyle
   geriAl, ileriAl, kayitNoktasi, anlik, isaretSil, secimdenIsaret, isaretleriKaydet, excelAktar, digerNotlariYukle,
   yaziBoyutu(adim, deger) {
     const b = Belgeler.etkin, a = b?.isaretler.find((x) => x.id === I.secili && x.tur === 'yazi');

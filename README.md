@@ -1,11 +1,11 @@
 # Evrak Masası
 
-Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretleme ve sayfa düzenleme aracı.
+Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretleme, sayfa düzenleme, birleştirme ve fiş fotoğraflarından PDF yapma aracı.
 “Vergide Yapay Zekâ” eğitim serisinin ikinci aracıdır (ilki: Mükellef Kasası).
 
 - **Tek tıkla yüklenir:** Chrome ya da Edge'den kendi simgesi ve penceresiyle bir uygulama gibi yüklenir. İsterseniz tek dosyalık sürümü (`Evrak-Masasi.html`) çift tıklayarak da açabilirsiniz.
 - **İnternet gerekmez:** Yüklendikten sonra internetsiz çalışır; gerekli her şey programın içindedir.
-- **Dosyalarınız bilgisayarınızdan çıkmaz:** PDF'ler hiçbir sunucuya gönderilmez, tüm işlemler tarayıcının içinde yapılır.
+- **Dosyalarınız bilgisayarınızdan çıkmaz:** PDF'ler ve fotoğraflar hiçbir sunucuya gönderilmez, tüm işlemler tarayıcının içinde yapılır.
 
 ## 🎥 Videoyu izleyin
 
@@ -39,8 +39,9 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 1. Bir PDF'i ya da bütün bir klasörü pencereye sürükleyin (veya **Dosya aç / Klasör aç**).
 2. Klasör açtıysanız dosyalar alttaki şeritte listelenir; **Alt + ← / →** ile dosyalar arasında geçebilirsiniz.
 3. Sayfaları silmek, döndürmek ya da sıralamak için soldaki **Sayfalar** aracına geçin.
+4. Birden çok PDF dosyasını tek dosyada toplamak için **Birleştir**, fiş ve dekont fotoğraflarından PDF yapmak için **Fotoğraftan PDF** aracını açın. Yalnız fotoğraf bırakırsanız Fotoğraftan PDF, PDF ile fotoğrafı karışık bırakırsanız Birleştir kendiliğinden açılır.
 
-### Neler var? (sürüm 0.2)
+### Neler var? (sürüm 0.3)
 
 | Özellik | Açıklama |
 |---|---|
@@ -54,8 +55,19 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 | **Sayfalar** (0.2) | Sayfaları küçük resim olarak görme; seçili sayfaları silme, sağa/sola döndürme, sürükleyerek sıralama; her adım geri alınabilir. İşaretler sayfasıyla birlikte taşınır ve döner; işaretli sayfa silinmeden önce sorulur. |
 | **Boş sayfa bul** (0.2) | Çift taraflı taramanın boş arka yüzlerini bulur (toz ve arkadan geçen yazı gölgesi boş sayılır); siz onaylamadan silmez |
 | **Alan yakala** (0.2) | Sayfada bir alan çizin; panoya resim olarak kopyalayın (WhatsApp, e-posta, Word'e yapıştırılır) ya da PNG kaydedin. Yüksek çözünürlüklü çizilir, işaretler de içindedir. |
+| **Birleştir** (0.3) | Birden çok PDF dosyasını ve fotoğrafı tek PDF dosyasında toplar. Kartları sürükleyerek sıralama, dosya başına sayfa aralığı ("1-2, 5"), Görüntüle'de açık belgeleri tek tıkla ekleme. İşaretli belgeler seçili kayıt biçimiyle eklenir. Asıl dosyalar değişmez. |
+| **Beyanname paketi** (0.3) | Dosyaları adından ve ilk sayfasının yazısından tanır, Beyanname → Tahakkuk → Dekont → Fatura ve ekler → Fotoğraflar sırasına dizer. Dosya adını şablondan önerir: `{VKN}_{DÖNEM}_{TÜR}_Paketi` → `4820193576_2026-10_KDV_Paketi.pdf` (VKN ve dönem belgelerden okunur; `{UNVAN}` ve `{TARİH}` de kullanılabilir). |
+| **Yer imleri** (0.3) | Birleştirilen dosyada her belge için bir yer imi; Acrobat, Edge ve Mac Önizleme'nin kenar çubuğunda görünür. Evrak Masası'nın sol panelinde de **Yer imleri** sekmesi var. |
+| **Fotoğraftan PDF** (0.3) | Fiş ve dekont fotoğraflarında kâğıdın kenarlarını bulur, masayı keser, eğikliği düzeltir. Köşeler tutamaçlarla elle düzeltilebilir (büyüteçle). Görünüm: Orijinal, **Belge** (kâğıdı beyazlatır, yazıyı koyulaştırır), Gri, Siyah-beyaz. Bir sayfaya 1, 2 ya da 4 fiş; A4 ya da fiş boyutu; çekim tarihine göre sıralama. Kenar bulma yapay zekâ servisi kullanmaz, programın içinde yapılır. |
+| **Son çalışılan dosyalar** (0.3) | Başlangıç ekranında son açılan dosya ve klasörler. **Varsayılan kapalıdır**, Ayarlar'dan açılır. Yalnızca dosya adı ve erişim izni bu bilgisayarda, tarayıcının deposunda tutulur; dosyanın içeriği saklanmaz. Açarken tarayıcı bir kez izin sorar. |
 
 Döndürme sayfayı yeniden çizmez, yalnızca yönünü değiştirir: yazı seçilebilir kalır, kalite düşmez. Silinen sayfaların verisi dosyadan da atılır.
+
+#### 0.3'teki düzeltmeler
+
+- Görüntüle'nin sol panelinde "Düzenle" düğmesi simgeye dönüştü; "SAYFALAR · 9" başlığı artık iki satıra kırılmıyor.
+- Sayfalar aracında Geri al / İleri al başlığın yanına alındı; seçili sayfayı açma düğmesi sağ panelde.
+- Kaybolan bir bildirim, üst çubuğun ortasındaki düğmelere yapılan tıklamaları yutuyordu.
 
 #### 0.2'deki düzeltmeler
 
@@ -65,7 +77,7 @@ Döndürme sayfayı yeniden çizmez, yalnızca yönünü değiştirir: yazı se�
 - Çift tıklanarak açılan tek dosyalık sürümde klasörü pencereye sürükleyince "Dosya seçilmedi" uyarısı çıkmıyor.
 - Yan ya da ters gelen (döndürülmüş) sayfalarda yazı seçilip işaretlenebiliyor.
 
-Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar. Sayfalar aracında **R** sağa, **Shift + R** sola döndürür, **Delete** siler, **Ctrl/Cmd + Z** geri alır. Tüm kısayollar için programda **F1**.
+Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar. Sayfalar aracında **R** sağa, **Shift + R** sola döndürür, **Delete** siler, **Ctrl/Cmd + Z** geri alır. Fotoğraftan PDF'te **R** döndürür, **Delete** çıkarır, **← / →** fotoğraflar arasında geçer. Tüm kısayollar için programda **F1**.
 
 ### Bilinen sınırlar
 
@@ -76,6 +88,12 @@ Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar. Say
 - İşaretli bir sayfa döndürülünce not simgesi ve yazı kutuları dik kalır (yerleri sayfayla birlikte döner).
 - Silinen bir sayfayı gösteren yer imi (içindekiler bağlantısı) çalışmaz.
 - "Boş sayfa bul" bir öneridir: silmeden önce bulunan sayfalara bakın.
+- Şifreli PDF dosyaları birleştirilemez (listede uyarıyla görünür): önce şifresiz bir kopyasını kaydedin. Sahip şifresiyle kilitli bazı resmî çıktılar da şifreli sayılabilir.
+- e-İmzalı bir dosya birleştirilince imzası geçersiz olur; program bunu kartın üstünde söyler.
+- Birleştirilen dosyaların kendi yer imleri taşınmaz; her dosya için yeni bir yer imi eklenir.
+- iPhone'un HEIC fotoğrafları tarayıcıda açılmaz. iPhone'da Ayarlar → Kamera → Biçimler → **En Uyumlu** seçin ya da fotoğrafı WhatsApp veya e-postayla gönderin (JPEG gelir).
+- Fotoğraftan yapılan PDF'te yazı aranamaz (yazı tanıma, OCR yok).
+- Kenar bulma; beyaz masa üstündeki beyaz fişte, kâğıdın kenarına kadar basılı renkli bantlarda ya da yırtık kenarlarda şaşırabilir. Köşeleri elle sürükleyin ya da fişi koyu bir zeminde çekin.
 - Chrome ve Edge'de denenmiştir. Safari ve Firefox'ta denenmedi.
 
 ## Kullanılan istemler
@@ -129,7 +147,7 @@ node derle.js        # src/ + lib/ → dist/Evrak-Masasi.html (tek dosya) ve doc
 
 - `src/` kaynak dosyalar (ayrı ayrı okunabilsin diye), `lib/` kütüphaneler, `derle.js` hepsini tek dosyada birleştirir.
 - Program çift tıklanarak (`file://`) açıldığı için pdf.js özel bir yolla yüklenir; ayrıntı `src/js/motor.js` başında.
-- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576); `test/tarama.js` uydurma çift taraflı tarama belgesini (`Tarama_Cift_Tarafli.pdf`: boş arka yüzler, ters ve yan sayfalar) üretir. `test/e2e.js` programı uçtan uca dener, `test/sayfalar.js` Sayfalar aracını, alan yakalamayı ve 0.2 düzeltmelerini, `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
+- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576); `test/tarama.js` uydurma çift taraflı tarama belgesini (`Tarama_Cift_Tarafli.pdf`: boş arka yüzler, ters ve yan sayfalar) üretir. `test/fotograf.js` uydurma fiş ve dekont fotoğraflarını (`test/ornek-foto`; farklı zeminler, eğik çekim, parlama, buruşuk kâğıt, HEIC) üretir; `test/ek_ornekler.py` şifreli ve e-imzalı örnekleri (`test/ornek-ek`). `test/e2e.js` programı uçtan uca dener, `test/sayfalar.js` Sayfalar aracını, alan yakalamayı ve 0.2 düzeltmelerini, `test/birlestir.js` Birleştir, Beyanname paketi, Fotoğraftan PDF (kenar bulma hatası, Belge görünümü, yerleşim) ve son açılanları, `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
 
 ## Lisanslar
 

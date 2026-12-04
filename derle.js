@@ -9,8 +9,8 @@ const path = require('path');
 const kok = __dirname;
 const oku = (p) => fs.readFileSync(path.join(kok, p), 'utf8');
 
-const BETIKLER = ['ikon.js', 'yardimci.js', 'zipwrite.js', 'xlsxwrite.js', 'motor.js', 'yazikatmani.js', 'belgeler.js', 'isaret.js', 'goruntule.js', 'sayfalar.js', 'yakala.js', 'kurulum.js', 'uygulama.js'];
-const STILLER = ['stil.css', 'metin-katmani.css', 'ek.css', 'sayfalar.css'];
+const BETIKLER = ['ikon.js', 'yardimci.js', 'zipwrite.js', 'xlsxwrite.js', 'motor.js', 'yazikatmani.js', 'belgeler.js', 'isaret.js', 'goruntule.js', 'sayfalar.js', 'yakala.js', 'kenar.js', 'sonacilan.js', 'birlestir.js', 'fotograf.js', 'kurulum.js', 'uygulama.js'];
+const STILLER = ['stil.css', 'metin-katmani.css', 'ek.css', 'sayfalar.css', 'birlestir.css'];
 
 // </script> dizisi HTML'i erken kapatmasın
 const guvenliBetik = (s) => s.replace(/<\/script/gi, '<\\/script');

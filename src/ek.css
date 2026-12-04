@@ -139,6 +139,7 @@ body>canvas,body>div:not(.body){position:fixed}
 /* Bildirim üstte: alttaki dosya şeridinin üzerine binmesin */
 .toast{bottom:auto;top:62px;transform:translateX(-50%) translateY(-12px)}
 .toast.show{transform:translateX(-50%)}
+.toast{pointer-events:none}.toast.show{pointer-events:auto}
 .npop{width:190px;font-size:9.5px;padding:7px 9px}
 
 /* ---- Düzeltmeler (22.11, kullanıcı geri bildirimi) ---- */

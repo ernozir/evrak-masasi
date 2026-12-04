@@ -1,0 +1,2 @@
+Bu klasördeki fotoğraflar test/fotograf.js ile üretilmiş UYDURMA örneklerdir.
+Gerçek kişi, firma ya da belge yoktur. koseler.json: kâğıdın asıl köşeleri (test için).

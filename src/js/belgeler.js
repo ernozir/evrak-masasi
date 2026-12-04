@@ -17,13 +17,15 @@ function belgeOlustur(dosya) {
     // Sayfa düzeni (Sayfalar aracı): kaynak = ilk açılıştaki baytlar (işaretler ayıklanmış),
     // duzen = [{k: kaynaktaki sayfa, r: ek dönüş}], uygulanan = bytes/pdf'in hangi düzene göre kurulduğu.
     kaynak: null, duzen: null, uygulanan: null, kboyut: null, kres: [], bos: {},
+    // Yer imleri (PDF'in içindekiler bölümü): null = henüz okunmadı. solSekme: sol panelde açık sekme
+    anahat: null, solSekme: dosya._solSekme || null,
   };
 }
 
 const pdfMi = (f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
 
 // files: File listesi. secenek.klasor: klasör adı; secenek.degistir: mevcut listeyi değiştir.
-async function dosyalariEkle(files, { klasor = null, degistir = false } = {}) {
+async function dosyalariEkle(files, { klasor = null, degistir = false, klasorTutamac = null } = {}) {
   const hepsi = [...files];
   const pdfler = hepsi.filter(pdfMi).sort((a, b) => siralayici.compare(a.webkitRelativePath || a._yol || a.name, b.webkitRelativePath || b._yol || b.name));
   if (!pdfler.length) {
@@ -41,6 +43,9 @@ async function dosyalariEkle(files, { klasor = null, degistir = false } = {}) {
   Belgeler.liste.push(...yeni);
   const atlanan = hepsi.length - pdfler.length;
   if (atlanan && klasor) bildirim(`${pdfler.length} PDF açıldı · ${atlanan} PDF olmayan dosya atlandı`, { tur: 'bilgi' });
+  // Son açılanlar (ayar açıksa ve tarayıcı erişim tutamacı verdiyse)
+  if (klasor && klasorTutamac) Son.ekle({ tur: 'klasor', ad: klasor, tutamac: klasorTutamac });
+  else pdfler.forEach((f) => f._tutamac && Son.ekle({ tur: 'dosya', ad: f.name, boyut: f.size, tutamac: f._tutamac }));
   await belgeAc(yeni[0]);
 }
 
@@ -95,6 +100,7 @@ function belgeYukle(b) {
       }
       b.pdf = pdf;
       b.hata = null;
+      if (b.dosya._tutamac) Son.guncelle(b.dosya._tutamac, { sayfa: pdf.numPages });
       return pdf;
     } catch (e) {
       b.hata = e?.name === 'PasswordException' ? 'Şifre girilmedi' : 'Dosya açılamadı (bozuk ya da PDF değil)';
@@ -129,7 +135,7 @@ async function duzenHazir(b) {
     const anahtar = JSON.stringify(b.duzen);
     const bytes = duzenDuz(b) ? b.kaynak : await duzenBaytlari(b.kaynak, b.duzen);
     belgeBosalt(b);
-    Object.assign(b, { bytes, uygulanan: anahtar, boyutlar: null, metinler: [], kucukler: [], kapak: null, _kapakIstendi: false, digerNotlar: null, arama: null });
+    Object.assign(b, { bytes, uygulanan: anahtar, boyutlar: null, metinler: [], kucukler: [], kapak: null, _kapakIstendi: false, digerNotlar: null, arama: null, anahat: null, _anahatIstendi: false });
     return belgeYukle(b);
   })();
   try { return await b._uyguluyor; } finally { b._uyguluyor = null; }
@@ -215,11 +221,28 @@ function kapakHazirla(b) {
 }
 
 // ---- Seçiciler: dosya ve klasör pencereleri ----
-function dosyaSec({ klasor = false } = {}) {
+// Son açılanlar açıksa tarayıcının dosya seçicisi kullanılır (showOpenFilePicker / showDirectoryPicker):
+// eski <input type=file> yöntemi, dosyayı sonra yeniden açmak için gereken erişim tutamacını vermez.
+const SECICI_TURLERI = [{ description: 'PDF ve fotoğraflar', accept: { 'application/pdf': ['.pdf'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'] } }];
+async function dosyaSec({ klasor = false } = {}) {
+  if (Son.acik() && (klasor ? window.showDirectoryPicker : window.showOpenFilePicker)) {
+    try {
+      if (klasor) {
+        const h = await window.showDirectoryPicker({ id: 'evrak', mode: 'read' });
+        return dosyalariEkle(await tutamacOku(h, h.name + '/'), { klasor: h.name, degistir: true, klasorTutamac: h });
+      }
+      const hs = await window.showOpenFilePicker({ id: 'evrak', multiple: true, types: SECICI_TURLERI, excludeAcceptAllOption: false });
+      const dosyalar = await Promise.all(hs.map(async (h) => { const f = await h.getFile(); f._tutamac = h; return f; }));
+      return gelenDosyalar(dosyalar);
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      console.warn('Dosya seçici açılamadı, eski yönteme geçiliyor:', e);
+    }
+  }
   const inp = document.createElement('input');
   inp.type = 'file';
   if (klasor) inp.webkitdirectory = true;
-  else { inp.multiple = true; inp.accept = 'application/pdf,.pdf'; }
+  else { inp.multiple = true; inp.accept = 'application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.heic,.heif'; }
   inp.style.display = 'none';
   inp.id = klasor ? 'klasorGirdi' : 'dosyaGirdi';
   document.getElementById(inp.id)?.remove();
@@ -227,10 +250,25 @@ function dosyaSec({ klasor = false } = {}) {
   inp.addEventListener('change', () => {
     const f = [...inp.files];
     const ad = klasor && f[0] ? (f[0].webkitRelativePath || '').split('/')[0] : null;
-    dosyalariEkle(f, { klasor: ad, degistir: klasor });
+    if (klasor) dosyalariEkle(f, { klasor: ad, degistir: true });
+    else gelenDosyalar(f);
     inp.remove();
   });
   inp.click();
+}
+
+// Açılan / bırakılan dosyaları doğru araca yönlendirir:
+//  Birleştir açıksa → listeye eklenir · yalnız fotoğraf → Fotoğraftan PDF · PDF + fotoğraf karışık → Birleştir · PDF → açılır
+function gelenDosyalar(dosyalar) {
+  const resimler = dosyalar.filter((f) => Birlestir.resimMi(f)), pdfler = dosyalar.filter(pdfMi);
+  if (D.arac === 'birlestir') return Birlestir.ekle(dosyalar);
+  if (D.arac === 'fotograf' && resimler.length) {
+    if (pdfler.length) bildirim(`${pdfler.length} PDF atlandı: PDF'leri birleştirmek için Birleştir aracını kullanın`, { tur: 'bilgi' });
+    return Fotograf.ekle(resimler);
+  }
+  if (resimler.length && !pdfler.length) return Fotograf.ekle(resimler);
+  if (resimler.length && pdfler.length) return Birlestir.ekle(dosyalar);
+  return dosyalariEkle(dosyalar);
 }
 
 // ---- Sürükle-bırak (dosya ve klasör) ----
@@ -280,12 +318,12 @@ function birakmaKur() {
     const tutamacSozleri = ogeler.map((it) => { try { return it.getAsFileSystemHandle?.() || null; } catch { return null; } });
     const girisler = ogeler.map((it) => it.webkitGetAsEntry?.()).filter(Boolean);
     const duzDosyalar = [...e.dataTransfer.files];
-    let dosyalar = [], klasorAdi = null;
+    let dosyalar = [], klasorAdi = null, klasorTutamac = null;
     const tutamaclar = (await Promise.all(tutamacSozleri.map((p) => p && p.catch(() => null)))).filter(Boolean);
     try {
       for (const h of tutamaclar) {
-        if (h.kind === 'directory') { klasorAdi ??= h.name; dosyalar.push(...(await tutamacOku(h, h.name + '/'))); }
-        else { const f = await h.getFile(); f._yol = f.name; dosyalar.push(f); }
+        if (h.kind === 'directory') { if (!klasorAdi) { klasorAdi = h.name; klasorTutamac = h; } dosyalar.push(...(await tutamacOku(h, h.name + '/'))); }
+        else { const f = await h.getFile(); f._yol = f.name; f._tutamac = h; dosyalar.push(f); }
       }
     } catch (er) { console.warn('Klasör tutamaçla okunamadı, eski yönteme geçiliyor:', er); dosyalar = []; }
     if (!dosyalar.length && girisler.length) { // tutamaç desteklenmiyorsa eski yöntem
@@ -296,7 +334,7 @@ function birakmaKur() {
     if (!dosyalar.length && klasorAdi) {
       return bildirim(`“${klasorAdi}” klasörü okunamadı. Başlangıç ekranındaki “Klasör aç” düğmesiyle açabilirsiniz.`, { tur: 'hata' });
     }
-    if (klasorAdi) dosyalariEkle(dosyalar, { klasor: klasorAdi, degistir: true });
-    else dosyalariEkle(dosyalar, { degistir: false });
+    if (klasorAdi) dosyalariEkle(dosyalar, { klasor: klasorAdi, degistir: true, klasorTutamac });
+    else gelenDosyalar(dosyalar);
   });
 }

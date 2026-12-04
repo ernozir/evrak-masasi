@@ -27,8 +27,9 @@
 .kv.ksy dd{display:flex;gap:4px;justify-content:flex-end}
 .kv.ksy kbd{color:var(--ink-2);border-color:var(--line);background:var(--panel-2)}
 .tb .num{font-variant-numeric:tabular-nums}
-.tb.sm.lduz{height:26px;font-size:11.5px;padding:0 7px;color:var(--accent-ink)}
-.tb.sm.lduz svg.i{width:14px;height:14px}
+.ph.lhead>span:first-child{white-space:nowrap}
+.ph.lhead .tb.icon.lduz{color:var(--accent-ink)}
+.ph.lhead .tb.icon svg.i{width:16px;height:16px}
 /* Belge açılırken önceki paneller soluk ve tıklanamaz kalır: düzen yerinden oynamaz */
 .bekliyor{opacity:.45;pointer-events:none;transition:opacity .15s}
 

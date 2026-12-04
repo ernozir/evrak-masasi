@@ -2,7 +2,7 @@
 // Uygulama kabuğu: başlık çubuğu, sekmeler, araç şeridi, Başlangıç ekranı, ayarlar, yardım,
 // komut paleti, kısayollar ve olay dağıtımı.
 
-const SURUM = 'v0.2';
+const SURUM = 'v0.3';
 const D = { arac: 'giris', tema: depo.al('tema', 'sistem'), palet: false };
 
 const ARAC_SERIDI = [
@@ -10,7 +10,11 @@ const ARAC_SERIDI = [
   { ayrac: true },
   { id: 'goruntule', ad: 'Görüntüle', ikon: 'eye' },
   { id: 'sayfalar', ad: 'Sayfalar', ikon: 'grid' },
+  { ayrac: true },
+  { id: 'birlestir', ad: 'Birleştir', ikon: 'merge' },
+  { id: 'fotograf', ad: 'Fotoğraftan PDF', ikon: 'camera' },
 ];
+const BELGE_ARACLARI = ['goruntule', 'sayfalar']; // belge sekmesine bağlı araçlar (Birleştir ve Fotoğraftan PDF belgesiz çalışır)
 
 function temaUygula() {
   const koyu = D.tema === 'koyu' || (D.tema === 'sistem' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -21,7 +25,7 @@ function cerceveCiz() {
   $('#logo').innerHTML = ic('logo');
   const b = Belgeler.etkin;
   $('#tabs').innerHTML = `<button class="tab ${D.arac === 'giris' ? 'on' : ''}" data-sekmeye="giris">${ic('home')}<span>Başlangıç</span></button>` +
-    (b ? `<button class="tab ${D.arac !== 'giris' ? 'on' : ''}" data-sekmeye="belge" title="${esc(b.yol)}">${ic('file')}<span>${esc(b.ad)}</span>${b.degisti ? '<i class="dot" title="Kaydedilmemiş değişiklik"></i>' : ''}<i class="x" data-act="belgeKapat" title="Belgeyi kapat">${ic('x')}</i></button>` : '') +
+    (b ? `<button class="tab ${BELGE_ARACLARI.includes(D.arac) ? 'on' : ''}" data-sekmeye="belge" title="${esc(b.yol)}">${ic('file')}<span>${esc(b.ad)}</span>${b.degisti ? '<i class="dot" title="Kaydedilmemiş değişiklik"></i>' : ''}<i class="x" data-act="belgeKapat" title="Belgeyi kapat">${ic('x')}</i></button>` : '') +
     `<button class="tab add" data-act="dosyaAc" title="Dosya aç (Ctrl+O)">${ic('plus')}</button>`;
   $('#rail').innerHTML = ARAC_SERIDI.map((t) => t.ayrac ? '<div class="rsep"></div>' : `<button class="rbtn ${D.arac === t.id ? 'on' : ''}" data-arac-git="${t.id}" title="${t.ad}">${ic(t.ikon)}<span>${t.ad}</span></button>`).join('') +
     `<div class="grow"></div><button class="rbtn" data-act="yardim" title="Yardım (F1)">${ic('help')}<span>Yardım</span></button><button class="rbtn" data-act="ayarlar" title="Ayarlar">${ic('settings')}<span>Ayarlar</span></button>`;
@@ -46,16 +50,18 @@ function girisCiz() {
     ['dosyaAc', 'Görüntüle ve işaretle', 'PDF açın; vurgulayın, not alın, altını çizin', 'eye', '#0ea5e9'],
     ['klasorAc', 'Klasördeki belgeleri gez', 'Bir klasörü açın, dosyalar arasında tek tıkla geçin', 'folder', '#0d9488'],
     ['sayfalarAc', 'Sayfaları düzenle', 'Sil, döndür, sürükleyerek sırala, boş sayfaları bul', 'grid', '#7c3aed'],
+    ['birlestirAc', 'Birleştir', 'Beyanname, tahakkuk ve dekontu tek dosyada toplayın', 'merge', '#2563eb'],
+    ['fotografAc', 'Fotoğraftan PDF', 'Fiş ve dekont fotoğraflarını düzgün bir PDF yapın', 'camera', '#ea580c', true],
   ];
   $('#center').innerHTML = `<div class="home">
     <div class="hero"><div><h2>Bugün ne yapmak istersiniz?</h2><p>Bir dosyayı ya da klasörü bu pencereye sürükleyin veya aşağıdan seçin.</p></div>${Kurulum.yuklenebilir ? `<button class="btn" data-act="yukle" title="Masaüstüne, Başlat menüsüne ya da Dock'a kendi simgesiyle eklenir; internetsiz de açılır">${ic('save')}Uygulama olarak yükle</button>` : ''}</div>
-    <div class="bigdrop"><div class="ic">${ic('upload')}</div><div><b>PDF dosyalarını ya da bir klasörü buraya bırakın</b><span>Birden çok dosya seçebilirsiniz · Klasördeki PDF olmayan dosyalar atlanır</span></div><div class="sp"></div>
+    <div class="bigdrop"><div class="ic">${ic('upload')}</div><div><b>PDF ya da fotoğraf dosyalarını buraya bırakın</b><span>PDF, JPG, PNG · bir klasör de bırakabilirsiniz · fotoğraflar Fotoğraftan PDF'e gider</span></div><div class="sp"></div>
       <button class="btn" data-act="klasorAc">${ic('folder')}Klasör aç</button><button class="btn primary" data-act="dosyaAc">${ic('file')}Dosya aç</button></div>
-    <div class="tasks">${KARTLAR.map((k) => `<button class="task" data-act="${k[0]}"><div class="ti" style="background:${k[4]}">${ic(k[3])}</div><b>${k[1]}</b><small>${k[2]}</small></button>`).join('')}</div>
+    <div class="tasks">${KARTLAR.map((k) => `<button class="task" data-act="${k[0]}"><div class="ti" style="background:${k[4]}">${ic(k[3])}</div><b>${k[1]}</b><small>${k[2]}</small>${k[5] ? '<span class="yeni">YENİ</span>' : ''}</button>`).join('')}</div>
     <div class="cols">
-      <div class="card"><h4>${acik.length ? `Açık belgeler · ${acik.length}` : 'Açık belge yok'}</h4>
+      <div class="colk">${Son.kartHTML()}<div class="card"><h4>${acik.length ? `Açık belgeler · ${acik.length}` : 'Açık belge yok'}</h4>
         ${acik.length ? `<table class="recent">${acik.slice(0, 12).map((b) => `<tr data-belge="${b.id}" class="tikla" title="${esc(b.yol)}"><td><div class="fi">${ic('file')}<b class="ad">${esc(b.ad)}</b>${b.degisti ? '<i class="kd" title="Kaydedilmemiş"></i>' : ''}</div></td><td class="m">${b.sayfaSayisi ? b.sayfaSayisi + ' sayfa · ' : ''}${boyutYaz(b.boyut)}</td><td class="m">${b.isaretler.length ? b.isaretler.length + ' işaret' : '<span class="yok">—</span>'}</td></tr>`).join('')}</table>${acik.length > 12 ? `<p class="hint" style="padding:0 16px 12px">ve ${acik.length - 12} dosya daha</p>` : ''}`
-          : `<p class="hint" style="padding:0 16px 16px;margin:0">Açtığınız dosyalar burada listelenir. Program dosyaları kendisi saklamaz; kapatınca liste boşalır.</p>`}</div>
+          : `<p class="hint" style="padding:0 16px 16px;margin:0">Açtığınız dosyalar burada listelenir. ${Son.acik() ? 'Kapatınca bu liste boşalır; yukarıdaki son çalışılanlar kalır.' : 'Program dosyaları kendisi saklamaz; kapatınca liste boşalır. Son çalışılan dosyaları hatırlamak için Ayarlar’a bakın.'}</p>`}</div></div>
       <div class="card"><h4>Güvenli çalışma</h4><div class="trust">
         <div>${ic('lock')}<span>Dosyalar hiçbir sunucuya yüklenmez; tüm işlemler bu bilgisayarda yapılır.</span></div>
         <div>${ic('shield')}<span>${Kurulum.web ? 'Uygulama olarak yüklendikten sonra internet bağlantısı gerekmez.' : 'İnternet bağlantısı gerekmez. Program tek bir dosyadır, kurulum istemez.'}</span></div>
@@ -69,6 +75,8 @@ function ciz() {
   cerceveCiz();
   if (D.arac === 'giris') girisCiz();
   else if (D.arac === 'sayfalar') Sayfalar.ciz();
+  else if (D.arac === 'birlestir') Birlestir.ciz();
+  else if (D.arac === 'fotograf') Fotograf.ciz();
   else Goruntule.ciz();
 }
 
@@ -93,7 +101,7 @@ async function belgeKapat(b = Belgeler.etkin) {
   const i = Belgeler.liste.indexOf(b);
   Belgeler.liste.splice(i, 1);
   belgeBosalt(b);
-  if (!Belgeler.liste.length) { Belgeler.etkin = null; Belgeler.klasor = null; D.arac = 'giris'; G.kurulan = null; return ciz(); }
+  if (!Belgeler.liste.length) { Belgeler.etkin = null; Belgeler.klasor = null; if (BELGE_ARACLARI.includes(D.arac)) D.arac = 'giris'; G.kurulan = null; return ciz(); }
   belgeAc(Belgeler.liste[Math.min(i, Belgeler.liste.length - 1)]);
 }
 
@@ -109,17 +117,23 @@ async function ayarlar() {
   const r = await pencere({
     baslik: 'Ayarlar',
     icerik: `<div class="field"><label>Adınız</label><input class="inp" id="ayarAd" value="${esc(depo.al('yazar', ''))}" placeholder="Ör. Ayşe Yılmaz" maxlength="40"><div class="hint">Eklediğiniz notlarda “yazan” olarak görünür.</div></div>
-      <div class="field"><label>Tema</label><div class="seg" id="ayarTema">${[['acik', 'Açık'], ['koyu', 'Koyu'], ['sistem', 'Sistemle aynı']].map((t) => `<button type="button" class="${D.tema === t[0] ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div></div>`,
-    dugmeler: [{ yazi: 'Vazgeç', deger: null }, { yazi: 'Kaydet', birincil: true, deger: (k) => ({ ad: k.querySelector('#ayarAd').value.trim(), tema: k.querySelector('#ayarTema .on').dataset.t }) }],
+      <div class="field"><label>Tema</label><div class="seg" id="ayarTema">${[['acik', 'Açık'], ['koyu', 'Koyu'], ['sistem', 'Sistemle aynı']].map((t) => `<button type="button" class="${D.tema === t[0] ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div></div>
+      <div class="field"><label class="check" style="padding:0"><input type="checkbox" id="ayarSon" ${depo.al('sonAcilan', false) ? 'checked' : ''}><span><b>Son açılan dosyaları hatırla</b><small>Başlangıç'ta “Son çalışılan dosyalar” listesi. Yalnızca dosya adı ve dosyaya erişim izni bu bilgisayarda, tarayıcının deposunda tutulur; dosyanın içeriği saklanmaz. Kapatınca liste silinir.</small></span></label>
+        ${Son.liste.length ? `<div><button type="button" class="lnk" id="ayarSonTemizle">Listeyi temizle (${Son.liste.length})</button></div>` : ''}</div>`,
+    dugmeler: [{ yazi: 'Vazgeç', deger: null }, { yazi: 'Kaydet', birincil: true, deger: (k) => ({ ad: k.querySelector('#ayarAd').value.trim(), tema: k.querySelector('#ayarTema .on').dataset.t, son: k.querySelector('#ayarSon').checked }) }],
     odak: '#ayarAd',
   });
   if (!r) return;
   depo.yaz('yazar', r.ad);
   D.tema = r.tema; depo.yaz('tema', r.tema);
+  if (!r.son && depo.al('sonAcilan', false)) await Son.temizle();
+  depo.yaz('sonAcilan', r.son);
+  await Son.yukle();
   ciz();
   bildirim('Ayarlar kaydedildi');
 }
-document.addEventListener('click', (e) => { // ayarlar penceresindeki tema düğmeleri
+document.addEventListener('click', async (e) => { // ayarlar penceresindeki tema düğmeleri ve "Listeyi temizle"
+  if (e.target.id === 'ayarSonTemizle') { await Son.temizle(); e.target.remove(); bildirim('Son açılanlar listesi temizlendi'); if (D.arac === 'giris') ciz(); return; }
   const t = e.target.closest('#ayarTema [data-t]');
   if (!t) return;
   $$('#ayarTema button').forEach((x) => x.classList.toggle('on', x === t));
@@ -130,15 +144,15 @@ function yardim() {
   pencere({
     baslik: 'Evrak Masası · Yardım',
     genislik: 560,
-    icerik: `<p>PDF dosyalarınızı internete yüklemeden, bu bilgisayarda görüntüleyip işaretlemenizi sağlar. Program tek bir HTML dosyasıdır; çift tıklayınca tarayıcıda açılır.</p>
+    icerik: `<p>PDF dosyalarınızı internete yüklemeden, bu bilgisayarda görüntüleyip işaretlemenizi, sayfalarını düzenlemenizi, birleştirmenizi ve fiş fotoğraflarından PDF yapmanızı sağlar. Program tek bir HTML dosyasıdır; çift tıklayınca tarayıcıda açılır.</p>
       <table class="ktab">${[
         ['Ctrl O', 'Dosya aç'], ['Ctrl K', 'Komut ara'], ['Ctrl S', 'İşaretleri kaydet'], ['Ctrl F', 'Belgede ara'],
-        ['R', 'Sayfalar: sağa döndür (Shift R sola)'], ['Delete', 'Sayfalar: seçili sayfaları sil'], ['Ctrl A', 'Sayfalar: tümünü seç'],
+        ['R', 'Sayfalar ve Fotoğraftan PDF: sağa döndür (Shift R sola)'], ['Delete', 'Sayfalar: seçili sayfaları sil'], ['Ctrl A', 'Sayfalar: tümünü seç'],
         ['V', 'Seç'], ['H', 'Vurgula (yazı seçiliyse hemen vurgular)'], ['U', 'Altını çiz'], ['S', 'Üstünü çiz'], ['N', 'Not ekle'], ['P', 'Kalem'], ['B', 'Kutu'], ['T', 'Yazı'],
-        ['Y', 'Alan yakala: kopyala ya da PNG kaydet'], ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
+        ['Y', 'Alan yakala: kopyala ya da PNG kaydet'], ['← →', 'Fotoğraftan PDF: önceki / sonraki fotoğraf'], ['Ctrl S', 'Birleştir: birleştir ve kaydet · Fotoğraftan PDF: PDF oluştur'], ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
         ['PageUp PageDown', 'Önceki / sonraki sayfa'], ['Alt ← Alt →', 'Önceki / sonraki dosya'], ['Ctrl + Ctrl −', 'Yakınlaştır / uzaklaştır'], ['Ctrl 0', 'Sayfaya sığdır'],
       ].map(([k, a]) => satir(k, a)).join('')}</table>
-      <p class="hint">${SURUM} · “Vergide Yapay Zekâ” eğitim serisi için hazırlanmıştır. Açık kaynak bileşenler: pdf.js (Mozilla, Apache-2.0), pdf-lib (MIT).</p>`,
+      <p class="hint">${SURUM} · “Vergide Yapay Zekâ” eğitim serisi için hazırlanmıştır. Açık kaynak bileşenler: pdf.js (Mozilla, Apache-2.0), pdf-lib (MIT). Fiş kenarı bulma ve düzeltme programın kendi kodudur; yapay zekâ servisi kullanılmaz.</p>`,
     dugmeler: [{ yazi: 'Kapat', birincil: true, deger: true }],
   });
 }
@@ -154,6 +168,11 @@ const KOMUTLAR = () => [
   ...Isaret.ARACLAR.map((t) => ['İşaretle', t[1], t[2], t[3], () => { D.arac = 'goruntule'; Isaret.aracSec(t[0]); }]),
   ['Sayfalar', 'Sayfaları düzenle', 'grid', '', () => { D.arac = 'sayfalar'; ciz(); }],
   ['Sayfalar', 'Boş sayfaları bul', 'spark', '', () => { D.arac = 'sayfalar'; ciz(); Sayfalar.bosBul(); }],
+  ['Araçlar', 'Birleştir', 'merge', '', () => EYLEMLER.birlestirAc()],
+  ['Araçlar', 'Beyanname paketi yap', 'pkg', '', () => { Birlestir.BR.sira = 'paket'; depo.yaz('birlestirSira', 'paket'); EYLEMLER.birlestirAc(); }],
+  ['Araçlar', 'Bu belgeyi birleştirmeye ekle', 'plus', '', () => Birlestir.buBelgeyiEkle()],
+  ['Araçlar', 'Açık belgelerin hepsini birleştirmeye ekle', 'layers', '', () => Birlestir.acikBelgelerdenEkle()],
+  ['Araçlar', 'Fotoğraftan PDF', 'camera', '', () => EYLEMLER.fotografAc()],
   ['Görünüm', 'Belgede ara', 'search', 'Ctrl F', () => aramayaOdaklan()],
   ['Görünüm', 'Sonraki dosya', 'arrow', 'Alt →', () => Goruntule.dosyaDegistir(1)],
   ['Görünüm', 'Önceki dosya', 'arrow', 'Alt ←', () => Goruntule.dosyaDegistir(-1)],
@@ -164,10 +183,11 @@ const KOMUTLAR = () => [
   ['Görünüm', 'Sağ paneli (notlar, arama) aç / kapat', 'sidebar', '', () => EYLEMLER.sagPanel()],
   ['Görünüm', 'Açık / koyu tema', 'moon', '', () => temaDegistir()],
   ...(Kurulum.yuklenebilir ? [['Program', 'Uygulama olarak yükle', 'save', '', () => Kurulum.yukle()]] : []),
+  ...(Son.liste.length ? [['Program', 'Son açılanları temizle', 'trash', '', () => EYLEMLER.sonTemizle()]] : []),
   ['Program', 'Ayarlar', 'settings', '', () => ayarlar()],
   ['Program', 'Yardım ve kısayollar', 'help', 'F1', () => yardim()],
   ['Program', 'Başlangıç', 'home', '', () => { D.arac = 'giris'; ciz(); }],
-].filter((k) => Belgeler.etkin || k[0] === 'Dosya' && /aç/.test(k[1]) || k[0] === 'Program' || k[1].includes('tema'));
+].filter((k) => Belgeler.etkin || k[0] === 'Dosya' && /aç/.test(k[1]) || k[0] === 'Program' || k[1].includes('tema') || k[0] === 'Araçlar' && !/belge/.test(k[1]));
 
 let paletSira = 0, paletSorgu = '';
 function paletAc() {
@@ -215,6 +235,8 @@ function aramayaOdaklan() {
 const EYLEMLER = {
   sayfalarAc: () => { if (Belgeler.etkin) { D.arac = 'sayfalar'; ciz(); } else { D.hedefArac = 'sayfalar'; dosyaSec(); } },
   dosyaAc: () => dosyaSec(), dosyaEkle: () => dosyaSec(), klasorAc: () => dosyaSec({ klasor: true }),
+  birlestirAc: () => { D.arac = 'birlestir'; ciz(); }, fotografAc: () => { D.arac = 'fotograf'; ciz(); },
+  sonTemizle: async () => { await Son.temizle(); bildirim('Son açılanlar listesi temizlendi'); ciz(); },
   tema: temaDegistir, palet: paletAc, ayarlar, yardim, belgeKapat: () => belgeKapat(), yukle: () => Kurulum.yukle(),
   oncekiSayfa: () => Goruntule.sayfayaGit(Math.max(0, G.sayfa - 1)),
   sonrakiSayfa: () => Goruntule.sayfayaGit(Math.min(Belgeler.etkin.sayfaSayisi - 1, G.sayfa + 1)),
@@ -236,19 +258,22 @@ function olaylariKur() {
     if (yg) return Isaret.genislikSifirla(yg.dataset.ygenislik);
     const yb = e.target.closest('[data-yboy]');
     if (yb) return Isaret.yaziBoyutu(+yb.dataset.yboy);
-    const t = e.target.closest('[data-act],[data-arac-git],[data-sekmeye],[data-belge],[data-goto],[data-arac],[data-renk],[data-sekme],[data-nflt],[data-kmod],[data-isil],[data-sonuc],[data-aid]');
+    const t = e.target.closest('[data-act],[data-arac-git],[data-sekmeye],[data-belge],[data-goto],[data-arac],[data-renk],[data-sekme],[data-nflt],[data-kmod],[data-isil],[data-sonuc],[data-aid],[data-son],[data-lsek],[data-yi]');
     if (!t || t.closest('.modal')) return;
     const d = t.dataset;
     if (d.act) { e.stopPropagation(); return EYLEMLER[d.act]?.(); }
     if (d.aracGit) { D.arac = d.aracGit; return ciz(); }
     if (d.sekmeye) { D.arac = d.sekmeye === 'giris' ? 'giris' : 'goruntule'; return ciz(); }
     if (d.belge) { const b = Belgeler.liste.find((x) => x.id === +d.belge); if (b) belgeAc(b); return; }
+    if (d.son) return Son.ac(d.son);
+    if (d.lsek) return Goruntule.solSekme(d.lsek);
+    if (d.yi !== undefined) return Goruntule.yerImineGit(+d.yi);
     if (d.goto !== undefined) return Goruntule.sayfayaGit(+d.goto);
     if (d.arac) return Isaret.aracSec(d.arac);
     if (d.renk) return Isaret.renkSec(d.renk);
     if (d.sekme) { G.sagSekme = d.sekme; return Goruntule.panelCiz(); }
     if (d.nflt) { Isaret.I.filtre = d.nflt; return Goruntule.panelCiz(); }
-    if (d.kmod) { Isaret.I.kayitModu = d.kmod; depo.yaz('kayitModu', d.kmod); return D.arac === 'sayfalar' ? ciz() : Goruntule.panelCiz(); }
+    if (d.kmod) { Isaret.I.kayitModu = d.kmod; depo.yaz('kayitModu', d.kmod); return D.arac === 'goruntule' ? Goruntule.panelCiz() : ciz(); }
     if (d.isil) return Isaret.isaretSil(Belgeler.etkin, d.isil);
     if (d.sonuc !== undefined) return Goruntule.aramaSonucunaGit(+d.sonuc);
     if (d.aid && t.closest('#insp')) { // not listesinde bir işarete tıklandı
@@ -311,6 +336,8 @@ function olaylariKur() {
     if (yaziyor) { if (e.key === 'Escape') document.activeElement.blur(); return; }
     const b = Belgeler.etkin;
     if (D.arac === 'sayfalar') return Sayfalar.tus(e);
+    if (D.arac === 'birlestir') return Birlestir.tus(e);
+    if (D.arac === 'fotograf') return Fotograf.tus(e);
     if (D.arac !== 'goruntule' || !b?.pdf) return;
     if (ctrl && k === 's') { e.preventDefault(); return Isaret.isaretleriKaydet(); }
     if (ctrl && k === 'f') { e.preventDefault(); return aramayaOdaklan(); }
@@ -356,7 +383,10 @@ const Uygulama = { ciz, duzen, durum, mesgul, panelCiz: () => Goruntule.panelCiz
   birakmaKur();
   Isaret.cubukKur();
   Sayfalar.olaylariKur();
+  Birlestir.olaylariKur();
+  Fotograf.olaylariKur();
   ciz();
+  Son.yukle().then(() => { if (Son.liste.length && D.arac === 'giris') ciz(); });
   try { await Motor.hazir; }
   catch (e) { console.error(e); bildirim('PDF motoru başlatılamadı. Lütfen Chrome ya da Edge ile açın.', { tur: 'hata' }); }
 })();

@@ -124,15 +124,17 @@ function resimleriGozle(b, g) {
 function aracCubugu(b) {
   const n = SY.secili.size, kilit = duzenlenemez(b), yok = !n || kilit ? 'disabled' : '';
   const tumu = n === b.duzen.length;
-  $('#toolbar').innerHTML = `<h1>Sayfalar <small>${b.duzen.length} sayfa</small></h1><span class="tsep"></span>
+  // Geri al / yinele başlığın hemen yanında (önceden sağ uçta, "Görüntüle" düğmesiyle birlikte kopuk duruyordu).
+  // Seçili sayfayı açmak sağ paneldeki Seçim bölümünde (Enter ya da çift tık da açar).
+  $('#toolbar').innerHTML = `<h1>Sayfalar <small>${b.duzen.length} sayfa</small></h1>
+    <button class="tb icon" data-sy="geri" ${b.geriAl.length ? '' : 'disabled'} title="Geri al (Ctrl+Z)">${ic('undo')}</button><button class="tb icon" data-sy="ileri" ${b.ileriAl.length ? '' : 'disabled'} title="Yinele (Ctrl+Y)">${ic('redo')}</button>
+    <span class="tsep"></span>
     <button class="tb" data-sy="tumu">${tumu ? 'Seçimi kaldır' : 'Tümünü seç'}</button><span class="tsep"></span>
     <button class="tb icon" data-sy="sola" ${yok} title="Sola döndür (Shift+R)">${ic('rotl')}</button>
     <button class="tb" data-sy="saga" ${yok} title="Sağa döndür (R)">${ic('rotr')}Döndür</button>
     <button class="tb danger" data-sy="sil" ${yok} title="Seçili sayfaları sil (Delete)">${ic('trash')}Sil</button><span class="tsep"></span>
     <button class="tb ${SY.bosGoster ? 'on' : ''}" data-sy="bosBul" ${kilit || SY.tarama ? 'disabled' : ''} title="Boş görünen sayfaları bulur; siz onaylamadan silmez">${ic('spark')}Boş sayfaları bul</button>
-    <span class="tspace"></span>
-    <button class="tb icon" data-sy="geri" ${b.geriAl.length ? '' : 'disabled'} title="Geri al (Ctrl+Z)">${ic('undo')}</button><button class="tb icon" data-sy="ileri" ${b.ileriAl.length ? '' : 'disabled'} title="Yinele (Ctrl+Y)">${ic('redo')}</button>
-    <span class="tsep"></span><button class="tb" data-sy="goruntule" title="Seçili sayfayı Görüntüle'de aç (Enter)">${ic('eye')}Görüntüle</button>`;
+    <span class="tspace"></span>`;
 }
 
 function panelCiz(b) {
@@ -148,6 +150,7 @@ function panelCiz(b) {
   P.innerHTML = `<div class="itabs"><button class="on">${ic('grid')}Sayfalar</button></div><div class="scroll">
     ${b.sifreli ? `<div class="sect"><div class="note warn">${ic('lock')}<span><b>Şifreli PDF'te sayfa düzenlenemez.</b> Şifresiz bir kopyasıyla çalışın.</span></div></div>` : ''}
     <div class="sect"><h3>Seçim <small>${sira.length} sayfa</small></h3><div class="fname num">${sira.length ? sira.join(', ') : 'Seçili sayfa yok'}</div>
+      ${sira.length ? `<button class="btn sm" data-sy="goruntule" title="Görüntüle'de aç (Enter)">${ic('eye')}${sira.length === 1 ? 'Sayfayı aç' : 'İlk seçili sayfayı aç'}</button>` : ''}
       <div class="hint">Tıklayarak seçin; Shift ile aralık, Ctrl (Mac'te Cmd) ile tek tek ekleyin. Sürükleyerek sırayı değiştirin.</div></div>
     ${bosHTML ? `<div class="sect">${bosHTML}</div>` : ''}
     <div class="sect"><h3>Kısayollar</h3><dl class="kv ksy">
