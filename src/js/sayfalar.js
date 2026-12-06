@@ -132,7 +132,8 @@ function aracCubugu(b) {
     <button class="tb" data-sy="tumu">${tumu ? 'Seçimi kaldır' : 'Tümünü seç'}</button><span class="tsep"></span>
     <button class="tb icon" data-sy="sola" ${yok} title="Sola döndür (Shift+R)">${ic('rotl')}</button>
     <button class="tb" data-sy="saga" ${yok} title="Sağa döndür (R)">${ic('rotr')}Döndür</button>
-    <button class="tb danger" data-sy="sil" ${yok} title="Seçili sayfaları sil (Delete)">${ic('trash')}Sil</button><span class="tsep"></span>
+    <button class="tb danger" data-sy="sil" ${yok} title="Seçili sayfaları sil (Delete)">${ic('trash')}Sil</button>
+    <button class="tb" data-sy="ayriPdf" ${yok} title="Seçili sayfaları yeni bir PDF yapar; bu belge değişmez (E)">${ic('extract')}Ayrı PDF yap</button><span class="tsep"></span>
     <button class="tb ${SY.bosGoster ? 'on' : ''}" data-sy="bosBul" ${kilit || SY.tarama ? 'disabled' : ''} title="Boş görünen sayfaları bulur; siz onaylamadan silmez">${ic('spark')}Boş sayfaları bul</button>
     <span class="tspace"></span>`;
 }
@@ -150,12 +151,13 @@ function panelCiz(b) {
   P.innerHTML = `<div class="itabs"><button class="on">${ic('grid')}Sayfalar</button></div><div class="scroll">
     ${b.sifreli ? `<div class="sect"><div class="note warn">${ic('lock')}<span><b>Şifreli PDF'te sayfa düzenlenemez.</b> Şifresiz bir kopyasıyla çalışın.</span></div></div>` : ''}
     <div class="sect"><h3>Seçim <small>${sira.length} sayfa</small></h3><div class="fname num">${sira.length ? sira.join(', ') : 'Seçili sayfa yok'}</div>
-      ${sira.length ? `<button class="btn sm" data-sy="goruntule" title="Görüntüle'de aç (Enter)">${ic('eye')}${sira.length === 1 ? 'Sayfayı aç' : 'İlk seçili sayfayı aç'}</button>` : ''}
+      ${sira.length ? `<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-sy="goruntule" title="Görüntüle'de aç (Enter)">${ic('eye')}${sira.length === 1 ? 'Sayfayı aç' : 'İlk seçili sayfayı aç'}</button>
+        ${duzenlenemez(b) ? '' : `<button class="btn sm" data-sy="ayriPdf" title="Seçili sayfalar yeni bir PDF olur (E)">${ic('extract')}Ayrı PDF yap</button><button class="btn sm" data-sy="bolde" title="Seçimi Böl aracında aralık olarak açar">${ic('split')}Böl'de aç</button>`}</div>` : ''}
       <div class="hint">Tıklayarak seçin; Shift ile aralık, Ctrl (Mac'te Cmd) ile tek tek ekleyin. Sürükleyerek sırayı değiştirin.</div></div>
     ${bosHTML ? `<div class="sect">${bosHTML}</div>` : ''}
     <div class="sect"><h3>Kısayollar</h3><dl class="kv ksy">
       <dt>Sağa / sola döndür</dt><dd>${kbd('R')} ${kbd('Shift R')}</dd><dt>Sil</dt><dd>${kbd('Delete')}</dd>
-      <dt>Geri al / yinele</dt><dd>${kbd('Ctrl Z')} ${kbd('Ctrl Y')}</dd><dt>Tümünü seç</dt><dd>${kbd('Ctrl A')}</dd><dt>Sayfayı aç</dt><dd>${kbd('Enter')}</dd></dl></div>
+      <dt>Geri al / yinele</dt><dd>${kbd('Ctrl Z')} ${kbd('Ctrl Y')}</dd><dt>Tümünü seç</dt><dd>${kbd('Ctrl A')}</dd><dt>Sayfayı aç</dt><dd>${kbd('Enter')}</dd><dt>Ayrı PDF yap</dt><dd>${kbd('E')}</dd></dl></div>
   </div><div class="foot"><div class="meta"><span>Sayfa düzeni</span><b>${duzenDuz(b) ? 'İlk hâliyle' : 'Değişti'}</b></div>${Isaret.panelAlt(b)}</div>`;
 }
 function durumCiz(b) {
@@ -359,6 +361,16 @@ function goruntuledeAc(k) {
   setTimeout(() => Goruntule.sayfayaGit(G.sayfa, false), 60);
 }
 const seciliSirali = (b) => b.duzen.filter((d) => SY.secili.has(d.k)).map((d) => d.k);
+// Seçili sayfaların görünen sıradaki yerleri (0 tabanlı, belgedeki sırayla; seçim sırası önemsiz)
+const seciliYerler = (b) => b.duzen.map((d, i) => (SY.secili.has(d.k) ? i : -1)).filter((i) => i >= 0);
+
+// Seçili sayfalar yeni bir PDF olur (Böl aracının bölme çekirdeğiyle); bu belge değişmez
+function ayriPdf() {
+  const b = Belgeler.etkin;
+  if (!b?.duzen) return;
+  if (duzenlenemez(b)) return bildirim('Şifreli PDF’ten sayfa alınamaz. Şifresiz bir kopyasıyla çalışın.', { tur: 'hata' });
+  return Bol.ayriPdfKaydet(b, seciliYerler(b));
+}
 
 const SY_EYLEM = {
   tumu: () => { const b = Belgeler.etkin; SY.secili = SY.secili.size === b.duzen.length ? new Set() : new Set(b.duzen.map((d) => d.k)); hafifYenile(b); },
@@ -370,6 +382,7 @@ const SY_EYLEM = {
   bosBirak: () => { SY.bosGoster = false; SY.secili.clear(); sayfalarCiz(); },
   geri: () => Isaret.geriAl(), ileri: () => Isaret.ileriAl(),
   goruntule: () => { const b = Belgeler.etkin; goruntuledeAc(seciliSirali(b)[0] ?? b.duzen[0].k); },
+  ayriPdf, bolde: () => Bol.ac({ yontem: 'aralik', aralik: Bol.secimdenAralik(seciliYerler(Belgeler.etkin)) }),
 };
 
 function olaylariKur() {
@@ -403,6 +416,7 @@ function tus(e) {
   if (k === 'r') { e.preventDefault(); return dondur(seciliSirali(b), e.shiftKey ? -90 : 90); }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return sil(seciliSirali(b)); }
   if (e.key === 'Enter' && SY.secili.size) { e.preventDefault(); return goruntuledeAc(seciliSirali(b)[0]); }
+  if (k === 'e' && SY.secili.size) { e.preventDefault(); return ayriPdf(); }
   if (e.key === 'Escape') { SY.secili.clear(); SY.bosGoster = false; return sayfalarCiz(); }
 }
 
@@ -456,5 +470,5 @@ function surukleKur(b, g) {
   g.addEventListener('dragend', () => { SY.surukle = null; cizgi.style.display = 'none'; $$('.tasiniyor', g).forEach((x) => x.classList.remove('tasiniyor')); });
 }
 
-return { ciz: sayfalarCiz, olaylariKur, tus, bosBul, bosMu, dondur, sil, tasi, SY };
+return { ciz: sayfalarCiz, olaylariKur, tus, bosBul, bosMu, dondur, sil, tasi, ayriPdf, kaynakResmi, SY };
 })();

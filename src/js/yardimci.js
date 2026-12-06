@@ -47,6 +47,7 @@ const KAYIT_TURLERI = {
   pdf: { description: 'PDF belgesi', accept: { 'application/pdf': ['.pdf'] } },
   xlsx: { description: 'Excel çalışma kitabı', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } },
   png: { description: 'PNG resmi', accept: { 'image/png': ['.png'] } },
+  zip: { description: 'ZIP arşivi', accept: { 'application/zip': ['.zip'] } },
 };
 // Tarayıcı izin veriyorsa "Farklı kaydet" penceresi açılır (yer ve ad seçilir); yoksa İndirilenler'e iner.
 // Vazgeçilirse null döner.
