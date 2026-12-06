@@ -27,6 +27,12 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 
 ▶️ **https://www.youtube.com/watch?v=2kBGtz3_Qy0**
 
+**Bölüm 4:** Böl aracı. Büyük bir PDF dosyasını sayfa aralığıyla ayırmayı, toplu basılmış faturaları fatura fatura ayrı dosyalara bölmeyi, e-posta ve portal sınırına göre boyutla bölmeyi, her sayfayı ayrı kaydetmeyi, boş sayfalardan bölmeyi ve Sayfalar aracında seçili sayfaları ayrı PDF yapmayı gösteriyoruz. Parçalar tek ZIP olarak iner, asıl dosya değişmez.
+
+[![Vergide Yapay Zekâ – Evrak Masası #4: Büyük PDF'i saniyeler içinde bölün: aralık, fatura fatura, e-posta sınırına göre](docs/video4-kapak.png)](https://www.youtube.com/watch?v=HCKCJd6zwPE)
+
+▶️ **https://www.youtube.com/watch?v=HCKCJd6zwPE**
+
 ## Kurulum: uygulama olarak yükleyin (önerilen)
 
 1. Chrome ya da Edge ile **https://ernozir.github.io/evrak-masasi/** adresini açın.
@@ -167,6 +173,20 @@ Numaralandırma Bölüm 2'den devam ediyor. Bu istemler de izleyiciye örnek ols
 > Başlangıç ekranında son açtığım dosyaları göreyim, tıklayınca açılsın. Bu özellik ayarlardan açılsın, varsayılan kapalı olsun; dosyaların kendisi değil, yalnızca adları hatırlansın.
 
 Bu istemlerde dikkat ettiğimiz şeyler: **ofisteki iş sırasını anlatmak** (beyanname → tahakkuk → dekont), **örnek vermek** (dosya adı), **gerçek hayattaki kötü girdiyi tarif etmek** (eğri, masası görünen, soluk fotoğraf), **gizlilik ve güvenlik sınırını yazmak** (fotoğraf hiçbir yere gönderilmesin, asıl dosya değişmesin, son açılanlar varsayılan kapalı) ve **yanılırsa elle düzeltme payı istemek**. Claude programı uydurma belgeler ve uydurma fiş fotoğraflarıyla (`test/fotograf.js`, `test/ornek-foto/`) denedi; Birleştir ve Fotoğraftan PDF testinde (`test/birlestir.js`) 67 kontrol var.
+
+### Bölüm 4'te kullanılan istemler (v0.4)
+
+Numaralandırma Bölüm 3'ten devam ediyor. Bu istemler de izleyiciye örnek olsun diye sadeleştirildi.
+
+**İstem 10: Böl aracı**
+
+> Evrak Masası'na Böl aracını ekleyelim. Ofiste PDF dosyalarını üç sebeple bölüyoruz: müşteriye yalnızca kendi belgelerini göndermek, e-posta ekinin boyut sınırı ve portallara yükleme sınırı. Sayfa aralığı yazabilelim, örneğin 1-3, 5, 8-10: her aralık ayrı bir dosya olsun, yazılmayan sayfalar dışarıda kalsın. Her sayfayı ayrı kaydetmek ve dosyayı belirli bir boyutu aşmayacak parçalara bölmek de olsun. Hangi sayfanın hangi dosyaya gideceğini kaydetmeden önce ekranda görelim; iki sayfanın arasına tıklayıp kesebilelim. Çok dosya çıkarsa tek bir ZIP olarak insin. Yer imleri ve notlar parçalara taşınsın, asıl dosya değişmesin, hiçbir şey internete gönderilmesin.
+
+**İstem 11: toplu faturalar ve Ayrı PDF yap**
+
+> Muhasebe programından toplu basılmış faturalar tek PDF dosyası olarak geliyor. Belgelere göre bölme olsun: dosyada yer imi varsa onları kullansın, yoksa sayfaların yazısından yeni bir belgenin nerede başladığını bulsun. Faturaları fatura numarası ve müşteri adıyla adlandırsın, örneğin Fatura_ORN2026000201_Deneme_Gida.pdf. Bunlar öneri olsun; ben kesimleri ve adları değiştirebileyim. Sayfalar aracında seçtiğim sayfaları da ayrı bir PDF yapabileyim. Uydurma faturalarla dene; önceki özellikler bozulmasın.
+
+Bu istemlerde dikkat ettiğimiz şeyler: **işin sebebini anlatmak** (müşteriye yalnızca kendi belgesi, e-posta ve portal sınırı), **örnek vermek** (`1-3, 5, 8-10`, fatura adı), **kaydetmeden önce görmek istemek**, **son sözü kendimize bırakmak** (kesimler ve adlar öneri olsun) ve **güvenlik sınırını yazmak** (asıl dosya değişmesin, hiçbir şey internete gönderilmesin). Claude Böl aracını uydurma faturalarla (`test/ornek-bol`) denerken bir sorunu kendisi buldu ve düzeltti: başka bir parçadaki sayfaya giden bağlantı, o sayfayı da gizlice parçaya taşıyıp dosyayı şişiriyordu (örnekte parça 113 KB yerine 24 KB'a indi). Böl testinde (`test/bol.js`) 73 kontrol var.
 
 ## Geliştirme
 
