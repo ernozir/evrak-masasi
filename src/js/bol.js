@@ -168,13 +168,13 @@ async function parcaYap(src, sira, { agac = [], baslik = '' } = {}) {
   if (baslik) doc.setTitle(baslik);
   doc.setProducer('Evrak Masası'); doc.setCreator('Evrak Masası');
   artiklariAt(doc); // kopyalamanın sürüklediği, hiçbir yerden erişilmeyen nesneler
-  return doc.save({ useObjectStreams: false });
+  return akisliKaydet(doc);
 }
 
 // Boyut tahmini: her sayfanın eriştiği nesneler (yazı tipi gibi ortak nesneler parçada bir kez sayılır)
 function sayfaNesneleri(doc) {
   const { PDFRef, PDFDict, PDFArray, PDFStream } = PDFLib;
-  const ctx = doc.context, boy = new Map();
+  const ctx = doc.context, boy = new Map(), resim = new Set(); // resim: resim akışlarının anahtarları (Küçült yalnız bunları küçültür)
   const nesneBoyu = (o) => (o instanceof PDFStream ? (o.contents?.length ?? o.getContentsSize?.() ?? 0) + 80 : 40);
   const kumeler = doc.getPages().map((p) => {
     const gor = new Set(), yig = [];
@@ -188,7 +188,7 @@ function sayfaNesneleri(doc) {
         const v = ctx.lookup(o);
         if (v instanceof PDFDict && String(v.lookup(N('Type'))) === '/Page') continue;
         gor.add(k);
-        if (!boy.has(k)) boy.set(k, nesneBoyu(v));
+        if (!boy.has(k)) { boy.set(k, nesneBoyu(v)); if (v instanceof PDFStream && String(v.dict.get(N('Subtype'))) === '/Image') resim.add(k); }
         if (v) yig.push(v);
       } else if (o instanceof PDFDict) for (const [, v] of o.entries()) yig.push(v);
       else if (o instanceof PDFArray) for (let i = 0; i < o.size(); i++) yig.push(o.get(i));
@@ -196,7 +196,7 @@ function sayfaNesneleri(doc) {
     }
     return gor;
   });
-  return { kumeler, boy };
+  return { kumeler, boy, resim };
 }
 function tahmin(nesne, sira) {
   if (!nesne) return null;
@@ -204,6 +204,19 @@ function tahmin(nesne, sira) {
   let t = TABAN;
   for (const i of sira) for (const k of nesne.kumeler[i] || []) if (!kume.has(k)) { kume.add(k); t += nesne.boy.get(k); }
   return t;
+}
+// Sayfanın tahmini boyutunun ne kadarı resim? Resmi az olan sayfayı Küçült küçültemez (yazı tipleri, yazılar).
+function resimPayi(nesne, i) {
+  let r = 0;
+  for (const k of nesne.kumeler[i] || []) if (nesne.resim.has(k)) r += nesne.boy.get(k);
+  return r / tahmin(nesne, [i]);
+}
+const KUCULUR = 0.25; // sayfanın en az dörtte biri resimse Küçült işe yarayabilir
+// Küçült için: her sayfa tek başına ayrı dosya olsa kaç bayt tutar, ne kadarı resim
+async function tekSayfalar(bytes) {
+  const doc = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+  const nesne = sayfaNesneleri(doc);
+  return nesne.kumeler.map((_, i) => ({ boy: tahmin(nesne, [i]), resim: resimPayi(nesne, i) }));
 }
 
 // Bölünecek baytlar: ekranda ne görünüyorsa o (Sayfalar düzeni ve işaretler, seçili kayıt biçimiyle)
@@ -309,6 +322,15 @@ function araliklar(metin, n) {
   return out;
 }
 const kosular = (sayfalar) => sayfalar.reduce((acc, i) => { const s = acc[acc.length - 1]; if (s && s[s.length - 1] === i - 1) s.push(i); else acc.push([i]); return acc; }, []);
+// Uyarılar için kısa sayfa özeti: uzun sayı listesi yerine aralık ya da sayı ("1-3, 7. sayfalar", "Sayfaların çoğu (290/312)")
+function sayfaOzeti(sayfalar, toplam) {
+  const n = sayfalar.length;
+  if (n === toplam) return 'Sayfaların hepsi';
+  if (n === 1) return `${sayfalar[0] + 1}. sayfa`;
+  const k = kosular(sayfalar);
+  if (k.length <= 3) return `${k.map(sayfaYazi).join(', ')}. sayfalar`;
+  return n > toplam / 2 ? `Sayfaların çoğu (${n}/${toplam})` : `${n} sayfa`;
+}
 
 // Makas: p sayfasından önce kes (aynı gruptaysa) ya da iki komşu grubu birleştir
 function duzeltUygula(gruplar, duzelt) {
@@ -377,7 +399,7 @@ function analizBaslat(b) {
         cur.push(i);
       }
       if (cur.length) gruplar.push(cur);
-      A.sonuc = { gruplar, buyuk };
+      A.sonuc = { gruplar, buyuk, kucultYarar: buyuk.some((i) => resimPayi(K.nesne, i) >= KUCULUR) };
     } else if (y === 'bos') {
       const bos = [];
       for (let i = 0; i < b.duzen.length; i++) {
@@ -590,8 +612,11 @@ function uyariHTML(b, H) {
   if (b._imzali == null && (b.kaynak || b.bytes)) b._imzali = !!baytAra(b.kaynak || b.bytes, '/ByteRange');
   if (b._imzali) u.push(`<div class="note warn">${ic('shield')}<span><b>e-İmzalı dosya:</b> bölünen dosyalarda imza geçerli olmaz. Asıl dosya değişmez.</span></div>`);
   if (b.isaretler.length) u.push(`<div class="note info">${ic('highlighter')}<span><b>${b.isaretler.length} işaret var:</b> parçalara “${Isaret.I.kayitModu === 'gom' ? 'Sayfaya göm' : 'Düzenlenebilir'}” biçimiyle eklenir (Görüntüle › Kaydet'ten değiştirilir).</span></div>`);
-  const buyuk = BL.yontem === 'boyut' ? BL.analiz.boyut?.sonuc?.buyuk || [] : [];
-  if (buyuk.length) u.push(`<div class="note warn">${ic('alert')}<span><b>${buyuk.length === 1 ? `${buyuk[0] + 1}. sayfa` : `${buyuk.map((i) => i + 1).join(', ')}. sayfalar`} tek başına ${BL.sinir} MB'tan büyük.</b> Bu sayfa ayrı bir dosya olur ve sınırı aşar; dosyayı küçültmek gerekir.</span></div>`);
+  const bs = BL.yontem === 'boyut' ? BL.analiz.boyut?.sonuc : null, buyuk = bs?.buyuk || [];
+  const sinirYaz = String(BL.sinir).replace('.', ',') + ' MB';
+  const kimler = sayfaOzeti(buyuk, sayfaSayisi(b));
+  if (buyuk.length && bs.kucultYarar) u.push(`<div class="note warn">${ic('alert')}<span><b>${kimler} tek başına ${sinirYaz}'tan büyük.</b> Önce küçültmek gerekir.<br><button class="btn sm" data-bl="kucult" style="margin-top:6px">${ic('shrink')}Küçült: en fazla ${sinirYaz}</button></span></div>`);
+  else if (buyuk.length) u.push(`<div class="note warn">${ic('alert')}<span><b>${kimler} tek başına ${sinirYaz}'tan büyük; bölmek bunları sınırın altına indiremez.</b> Boyutu ortak yazı tipleri oluşturuyor, Küçült de yardımcı olmaz. Sınırı yükseltin.</span></div>`);
   return u.join('');
 }
 function notHTML(b, H) {
@@ -811,6 +836,7 @@ const secimdenAralik = (sira) => kosular(sira).map((g) => sayfaYazi(g)).join(', 
 // ---- Olaylar ----
 const EYLEM = {
   kaydet, sayfalar: () => { D.arac = 'sayfalar'; Uygulama.ciz(); },
+  kucult: () => Kucult.ac({ hedefMB: BL.sinir }),
   duzeltSifirla: () => { BL.duzelt.clear(); bolCiz(); },
   sablonSifirla: () => { depo.yaz('bolSablon.' + sablonTuru(), SABLON[sablonTuru()]); BL.adlar.clear(); bolCiz(); },
 };
@@ -893,6 +919,6 @@ function tus(e) {
   }
 }
 
-return { ciz: bolCiz, olaylariKur, tus, ac, kaydet, ayriPdfKaydet, parcaBaytlari, bolBaytlari, hesapla, secimdenAralik, BL,
-  anahatOku, turBul, yazidanBaslar, araliklar, asciiAd };
+return { ciz: bolCiz, olaylariKur, tus, ac, kaydet, ayriPdfKaydet, parcaBaytlari, bolBaytlari, hesapla, secimdenAralik, BL, tekSayfalar,
+  anahatOku, turBul, yazidanBaslar, araliklar, asciiAd, sayfaOzeti };
 })();

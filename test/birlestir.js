@@ -50,8 +50,8 @@ const kontrol = (ad, kosul, ek = '') => { if (kosul) { gecti++; console.log('  �
 
   // ---- 1. Başlangıç ve sol şerit ----
   kontrol('Sol şeritte Birleştir ve Fotoğraftan PDF', await p.isVisible('.rbtn[data-arac-git="birlestir"]') && await p.isVisible('.rbtn[data-arac-git="fotograf"]'));
-  // v0.4: "YENİ" rozeti Fotoğraftan PDF'ten Böl kartına geçti
-  kontrol('Başlangıç: Birleştir ve Fotoğraftan PDF kartları ("YENİ" rozeti Böl\'de)', await p.isVisible('.task[data-act="birlestirAc"]') && await p.isVisible('.task[data-act="fotografAc"]') && (await p.textContent('.task[data-act="bolAc"]')).includes('YENİ'));
+  // v0.5: "YENİ" rozeti Böl'den Küçült kartına geçti
+  kontrol('Başlangıç: Birleştir ve Fotoğraftan PDF kartları ("YENİ" rozeti Küçült\'te)', await p.isVisible('.task[data-act="birlestirAc"]') && await p.isVisible('.task[data-act="fotografAc"]') && (await p.textContent('.task[data-act="kucultAc"]')).includes('YENİ') && !(await p.textContent('.task[data-act="bolAc"]')).includes('YENİ'));
   kontrol('Son açılanlar varsayılan kapalı: Başlangıç\'ta liste yok', !(await p.$('.sonkart')));
   await ekran('24_baslangic_v03');
 

@@ -69,12 +69,12 @@ const zipAc = (zip, klasor) => JSON.parse(execFileSync('python3', ['-I', '-c',
 
   // ---- 1) Yeri: Başlangıç kartı, sol şerit, belge yokken boş ekran, komut paleti ----
   console.log('1) Yeri');
-  kontrol('Başlangıç\'ta "Böl" kartı (6 kart)', await p.isVisible('.task[data-act="bolAc"]') && (await p.$$('.task')).length === 6);
+  kontrol('Başlangıç\'ta "Böl" kartı (v0.5: 7 kart)', await p.isVisible('.task[data-act="bolAc"]') && (await p.$$('.task')).length === 7);
   await ekran('30_baslangic_v04');
   kontrol('Sol şeritte Böl, Sayfalar\'ın altında', await p.evaluate(() => { const r = [...document.querySelectorAll('#rail .rbtn')].map((x) => x.dataset.aracGit); return r.indexOf('bol') === r.indexOf('sayfalar') + 1; }));
   await p.click('.rbtn[data-arac-git="bol"]'); await bekle(200);
   kontrol('Belge yokken "Önce bir PDF açın"', (await p.textContent('#center')).includes('Önce bir PDF açın'));
-  kontrol('Durum çubuğunda v0.4', (await p.textContent('#status')).includes('v0.4'));
+  kontrol('Durum çubuğunda v0.5', (await p.textContent('#status')).includes('v0.5'));
 
   const [s1] = await Promise.all([p.waitForEvent('filechooser'), p.click('#center [data-act="dosyaAc"]')]);
   await s1.setFiles([...['Kasim_2026_Dosya.pdf', 'Kasim_2026_Dosya_yerimsiz.pdf', 'Tarama_Ayracli.pdf'].map((f) => path.join(BOL, f)),

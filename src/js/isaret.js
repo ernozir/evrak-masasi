@@ -8,7 +8,8 @@
 // Kaydetme iki türlü:
 //  - "duzen": standart PDF işaretleri (Highlight, Underline, StrikeOut, Square, Ink, Text, FreeText).
 //     Her işaretin içine kendi verisi (/EMVeri) de yazılır; dosya Evrak Masası'nda yeniden
-//     açıldığında işaretler düzenlenebilir hâle geri gelir.
+//     açıldığında işaretler düzenlenebilir hâle geri gelir. Veri sıkıştırılmış nesne akışında
+//     durabilir; görünüm akışındaki /EMIsaret imi onu açıkta haber verir (akisliKaydet).
 //  - "gom": işaretler sayfanın içeriğine çizilir (kalıcı, silinemez).
 
 const ARACLAR = [
@@ -387,6 +388,7 @@ function satirBirlestir(rs) {
 // ---- Seçim çubuğu (Seç aracında yazı seçilince) ----
 function cubukGoster() {
   const sel = getSelection(), bar = $('#secimCubugu');
+  if (G.buyutec) return cubukGizle(); // büyüteç açıkken seçim büyüteçte görünür; şerit görüntüyü kapatmasın
   if (!sel || sel.isCollapsed || !sel.rangeCount) return cubukGizle();
   const n = sel.anchorNode?.parentElement;
   if (!n?.closest('.vscroll .textLayer')) return cubukGizle();
@@ -461,9 +463,11 @@ function panelAlt(b) {
 const DIGER_TURLER = { Text: 'Not', FreeText: 'Yazı', Highlight: 'Vurgu', Underline: 'Altı çizili', StrikeOut: 'Üstü çizili', Squiggly: 'Dalgalı çizgi', Square: 'Kutu', Circle: 'Daire', Ink: 'Kalem', Line: 'Çizgi', Polygon: 'Çokgen', PolyLine: 'Çoklu çizgi', Stamp: 'Damga', Caret: 'Ekleme işareti' };
 async function digerNotlariYukle(b) {
   if (!b?.pdf || b.digerNotlar) return;
-  const liste = [];
-  for (let i = 0; i < b.pdf.numPages; i++) {
-    const ann = await (await b.pdf.getPage(i + 1)).getAnnotations();
+  const liste = [], pdf = b.pdf;
+  for (let i = 0; i < pdf.numPages; i++) {
+    if (b.pdf !== pdf) return; // okurken sekme bellekten bırakıldı; sonra yeniden yüklenir
+    let ann;
+    try { ann = await (await pdf.getPage(i + 1)).getAnnotations(); } catch { return; }
     for (const a of ann) if (DIGER_TURLER[a.subtype]) liste.push({ sayfa: i, tur: DIGER_TURLER[a.subtype], metin: a.contentsObj?.str || '', yazar: a.titleObj?.str || '' });
   }
   b.digerNotlar = liste;
@@ -598,7 +602,7 @@ async function pdfeYaz(b, mod) {
   const sayfalar = [...new Set(b.isaretler.map((a) => a.sayfa))].sort((x, y) => x - y);
   for (const i of sayfalar) {
     const page = pdfDoc.getPage(i);
-    const vp = (await b.pdf.getPage(i + 1)).getViewport({ scale: 1 });
+    const vp = (await (await belgeYukle(b)).getPage(i + 1)).getViewport({ scale: 1 }); // etkin olmayan belge bellekten bırakılmış olabilir
     const P = (x, y) => vp.convertToPdfPoint(x, y);
     const k1 = P(0, 0), k2 = P(vp.width, vp.height);
     const sinir = [Math.min(k1[0], k2[0]), Math.min(k1[1], k2[1]), Math.max(k1[0], k2[0]), Math.max(k1[1], k2[1])];
@@ -622,8 +626,8 @@ async function pdfeYaz(b, mod) {
       page.node.addAnnot(ctx.register(sozluk));
     }
   }
-  // Nesne akışları kapalı: işaretlerin /EMVeri alanı dosyada açıkça aranabilsin (yeniden açınca bulunur).
-  return pdfDoc.save({ useObjectStreams: false });
+  // akisliKaydet: nesne akışları açık; işaretin görünümüne /EMIsaret imi konur (yeniden açınca bulunur)
+  return akisliKaydet(pdfDoc);
 }
 
 // Dosya açılırken: daha önce Evrak Masası'nın "düzenlenebilir" kaydettiği işaretleri ayıklar.
@@ -637,8 +641,10 @@ function baytAra(bytes, metin) {
   }
   return false;
 }
+// /EMVeri açıkta (v0.4 ve öncesi) ya da /EMIsaret imi (v0.5: veri sıkıştırılmış nesne akışında) aranır.
+const emIsaretiVar = (bytes) => baytAra(bytes, '/EMVeri') || baytAra(bytes, '/EMIsaret');
 async function isaretleriAyikla(b) {
-  if (!baytAra(b.bytes, '/EMVeri')) return;
+  if (!emIsaretiVar(b.bytes)) return;
   const { PDFDocument, PDFName, PDFDict } = PDFLib;
   try {
     const pdfDoc = await PDFDocument.load(b.bytes, { updateMetadata: false });
@@ -659,7 +665,7 @@ async function isaretleriAyikla(b) {
         } catch { /* bozuk veri: işaret PDF'te kalır */ }
       }
     });
-    if (n) b.bytes = await pdfDoc.save({ useObjectStreams: false });
+    if (n) b.bytes = await akisliKaydet(pdfDoc);
   } catch (e) { console.warn('İşaretler okunamadı:', e); }
 }
 
@@ -702,7 +708,7 @@ async function excelAktar() {
 }
 
 const Isaret = {
-  I, ARACLAR, RENKLER, TURLER, olaylariKur, cubukKur, cubukGizle, katmanCiz, tumKatmanlariCiz, panelNotlar, panelAlt,
+  I, ARACLAR, RENKLER, TURLER, olaylariKur, cubukKur, cubukGoster, cubukGizle, yolD, katmanCiz, tumKatmanlariCiz, panelNotlar, panelAlt,
   gomuluBaytlar: (b) => pdfeYaz(b, 'gom'), // Alan yakala: işaretleri resme katmak için
   kayitBaytlari: (b, mod) => pdfeYaz(b, mod), // Birleştir: açık belgenin işaretleri seçili kayıt biçimiyle
   geriAl, ileriAl, kayitNoktasi, anlik, isaretSil, secimdenIsaret, isaretleriKaydet, excelAktar, digerNotlariYukle,

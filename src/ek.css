@@ -231,3 +231,11 @@ a.bag:hover{background:rgba(37,99,235,.12);box-shadow:0 0 0 1px rgba(37,99,235,.
 /* Seçili vurgu/kutu: çerçeve yalnızca işaretin parçalarına çizilir. Sıfır boyutlu grup kutusu çerçeve almasın
    (yoksa sayfanın sol üst köşesinde küçük bir kare görünüyordu) */
 .an.grp.sel{outline:none}
+
+/* Görüntüle büyüteci (L) */
+.gvlup{position:fixed;width:240px;height:240px;border-radius:50%;box-shadow:0 0 0 3px var(--accent,#0d9488),0 10px 30px rgba(15,23,42,.35);pointer-events:none;z-index:80;background:#fff}
+.gvlup[hidden]{display:none}
+.pages.lupte,.pages.lupte .textLayer{cursor:crosshair}
+/* Dar pencerede (1280 px gibi) Yakala ve Büyüteç yalnız simge: araç çubuğu taşmasın */
+@media (max-width:1420px){#toolbar .tbl{display:none}}
+@media (max-width:1330px){#toolbar .gvbaslik{display:none}} /* sol çubukta Görüntüle zaten seçili */

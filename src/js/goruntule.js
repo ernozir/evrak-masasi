@@ -3,7 +3,7 @@
 
 const PX = 96 / 72; // %100 = gerçek boyut (1 pt = 1/72 inç)
 const G = {
-  sigdir: true, yuzde: 100, olcek: 1, sayfa: 0,
+  sigdir: true, yuzde: 100, olcek: 1, sayfa: 0, buyutec: false,
   kurulan: null,           // sayfa alanı hangi belge + ölçekle kuruldu
   gozlemci: null, kucukGozlemci: null, kartGozlemci: null,
   arama: { q: '', sonuclar: [], aktif: -1, suruyor: false, kaydir: false }, // etkin belgenin araması (belge.arama ile aynı nesne)
@@ -33,6 +33,124 @@ function yakinlastir(yon) {
   Uygulama.ciz();
 }
 function sigdir() { G.sigdir = true; Uygulama.ciz(); }
+
+// ---- Büyüteç (L): imlecin altını 3 kat büyütür. ----
+// Yalnız Seç aracıyla çalışır (başka araç seçilince kapanır). Sayfa bir kez yüksek çözünürlükte çizilir;
+// bellek için çizim en çok ~20 MP olur ve yalnız son iki sayfa saklanır.
+const LUP = 240, LUP_KAT = 3, LUP_PIKSEL = 20e6;
+const LP = { hr: new Map(), is: null, son: null, el: null };
+const lupDpr = () => Math.min(2, devicePixelRatio || 1);
+function buyutecDegistir(acik = !G.buyutec) {
+  G.buyutec = !!acik;
+  if (!G.buyutec) lupGizle(true);
+  if (G.buyutec && Isaret.I.arac !== 'sec') { Isaret.I.secili = null; return Isaret.aracSec('sec'); } // aracSec yeniden çizer
+  Uygulama.ciz();
+  if (G.buyutec) Isaret.cubukGizle(); else Isaret.cubukGoster(); // seçim varsa şerit büyüteç kapanınca geri gelir
+}
+function lupAnahtar(b, i) {
+  const d = b.boyutlar[i];
+  const K = Math.min(G.olcek * LUP_KAT * lupDpr(), Math.sqrt(LUP_PIKSEL / (d.w * d.h)));
+  return [K, `${b.id}|${i}|${K.toFixed(3)}`];
+}
+async function lupCizim(b, i, K, k) {
+  const page = await b.pdf.getPage(i + 1), vp = page.getViewport({ scale: K });
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: g, viewport: vp }).promise;
+  const r = { c, K };
+  LP.hr.set(k, r);
+  while (LP.hr.size > 2) { const [ilk, v] = LP.hr.entries().next().value; v.c.width = v.c.height = 0; LP.hr.delete(ilk); }
+  return r;
+}
+function lupBoya(hr, s) {
+  let L = LP.el;
+  if (!L) { L = LP.el = document.createElement('canvas'); L.className = 'gvlup'; document.body.appendChild(L); }
+  const n = Math.round(LUP * lupDpr());
+  if (L.width !== n) L.width = L.height = n;
+  L.hidden = false;
+  L.style.left = s.x - LUP / 2 + 'px'; L.style.top = s.y - LUP / 2 + 'px';
+  const r = s.el.getBoundingClientRect();
+  const px = (s.x - r.left) / G.olcek, py = (s.y - r.top) / G.olcek, yar = LUP / 2 / (G.olcek * LUP_KAT); // PDF noktası
+  const g = L.getContext('2d');
+  g.fillStyle = '#cbd5e1'; g.fillRect(0, 0, n, n);
+  g.drawImage(hr.c, (px - yar) * hr.K, (py - yar) * hr.K, 2 * yar * hr.K, 2 * yar * hr.K, 0, 0, n, n);
+  const b = Belgeler.etkin;
+  if (b) lupUstCiz(g, b, +s.el.dataset.i, s.el, r, px - yar, py - yar, n / (2 * yar));
+}
+// Büyüteçte sayfanın üstündekiler de görünsün: işaretler (verisinden çizilir; birimi PDF noktası),
+// arama sonuçları ve yazı seçimi (ekrandaki yerlerinden). ox, oy: merceğin sol üstü (nokta); k: nokta başına piksel.
+function lupUstCiz(g, b, i, el, r, ox, oy, k) {
+  g.save(); g.setTransform(k, 0, 0, k, -ox * k, -oy * k);
+  for (const a of b.isaretler) {
+    if (a.sayfa !== i) continue;
+    g.fillStyle = g.strokeStyle = a.renk;
+    if (a.rects) {
+      for (const [x, y, w, h] of a.rects) {
+        if (a.tur === 'hl') { g.globalAlpha = 0.5; g.globalCompositeOperation = 'multiply'; g.fillRect(x, y, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+        else if (a.tur === 'ul') g.fillRect(x, y + h - 1.5, w, 1.5);
+        else if (a.tur === 'st') g.fillRect(x, y + h / 2 - 0.7, w, 1.4);
+        else if (a.tur === 'kutu') { g.lineWidth = 1.6; g.strokeRect(x + 0.8, y + 0.8, w - 1.6, h - 1.6); }
+      }
+    } else if (a.tur === 'kalem' && a.yol?.length) {
+      g.lineWidth = a.kalinlik || 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(Isaret.yolD(a.yol)));
+    } else if (a.tur === 'not') {
+      g.beginPath(); g.roundRect(a.x, a.y, 16, 16, 4); g.fill();
+    } else if (a.tur === 'yazi' && a.metin) {
+      g.font = `${a.boyut}px Arial, Helvetica, sans-serif`; g.textBaseline = 'top';
+      const satir = a.boyut * 1.3, satirlar = [];
+      for (const p of a.metin.split('\n')) { // genişliği verilmiş yazı ekrandaki gibi kelime kelime sarılır
+        if (!a.genislik) { satirlar.push(p); continue; }
+        let s0 = '';
+        for (const k0 of p.split(/(\s+)/)) { if (s0 && g.measureText(s0 + k0).width > a.genislik - 2) { satirlar.push(s0); s0 = k0.trimStart(); } else s0 += k0; }
+        satirlar.push(s0);
+      }
+      satirlar.forEach((t, j) => g.fillText(t, a.x + 1, a.y + 1 + j * satir + (satir - a.boyut) / 2));
+    }
+  }
+  g.restore();
+  const s = G.olcek;
+  const kutular = (rs, renk) => {
+    g.fillStyle = renk;
+    for (const q of rs) {
+      if (q.width <= 1 || q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom) continue; // başka sayfanınki
+      g.fillRect(((q.left - r.left) / s - ox) * k, ((q.top - r.top) / s - oy) * k, (q.width / s) * k, (q.height / s) * k);
+    }
+  };
+  for (const m of el.querySelectorAll('.textLayer mark.hit')) kutular([...m.getClientRects()], m.classList.contains('cur') ? 'rgba(249,115,22,.65)' : 'rgba(250,204,21,.55)');
+  const sel = getSelection();
+  if (sel && !sel.isCollapsed && sel.rangeCount && sel.getRangeAt(0).intersectsNode(el)) {
+    const ornek = el.querySelector('.textLayer span');
+    const renk = (ornek && getComputedStyle(ornek, '::selection').backgroundColor) || 'rgba(0,0,255,.25)';
+    kutular([...sel.getRangeAt(0).getClientRects()], renk === 'rgba(0, 0, 0, 0)' ? 'rgba(0,0,255,.25)' : renk);
+  }
+}
+// Seçim ya da işaret değişince büyüteç yerinde yeniden boyanır
+function lupYenile() {
+  const s = LP.son;
+  if (!G.buyutec || !s) return;
+  if (!s.el.isConnected) return lupGizle();
+  const hr = LP.hr.get(s.k);
+  if (hr) lupBoya(hr, s);
+}
+document.addEventListener('selectionchange', () => lupYenile());
+function lupHareket(e) {
+  if (!G.buyutec) return;
+  const el = e.target.closest?.('.sayfa'), b = Belgeler.etkin;
+  if (!el || !b?.pdf) return lupGizle();
+  const i = +el.dataset.i, [K, k] = lupAnahtar(b, i);
+  LP.son = { x: e.clientX, y: e.clientY, el, k };
+  const hr = LP.hr.get(k);
+  if (hr) return lupBoya(hr, LP.son);
+  if (LP.is === k) return; // çiziliyor: bitince son konum boyanır
+  LP.is = k;
+  lupCizim(b, i, K, k).then((r) => { if (LP.is === k) LP.is = null; if (G.buyutec && LP.son?.k === k) lupBoya(r, LP.son); },
+    (err) => { if (LP.is === k) LP.is = null; console.warn('Büyüteç çizilemedi', err); });
+}
+function lupGizle(sil = false) {
+  LP.son = null;
+  if (LP.el) LP.el.hidden = true;
+  if (sil) { LP.hr.forEach((v) => { v.c.width = v.c.height = 0; }); LP.hr.clear(); LP.el?.remove(); LP.el = null; LP.is = null; }
+}
 
 // ---- Ana çizim ----
 function goruntuleCiz() {
@@ -78,11 +196,12 @@ function goruntuleCiz() {
   kucuklerCiz(b);
   const imza = b.id + '@' + G.olcek.toFixed(4);
   if (G.kurulan !== imza || !$('#center .vscroll .pages')) sayfaAlaniKur(b);
-  else { Isaret.tumKatmanlariCiz(b); $('#center .pages').className = 'pages arac-' + Isaret.I.arac; }
+  else { Isaret.tumKatmanlariCiz(b); $('#center .pages').className = `pages arac-${Isaret.I.arac}${G.buyutec ? ' lupte' : ''}`; }
   Seritler.guncelle();
   panelCiz();
   durumCiz(b);
   altHizala();
+  lupYenile();
 }
 
 // Sağ paneldeki "Kaydet" bölümünün üst çizgisi, alttaki dosya şeridinin üst çizgisiyle aynı hizada olsun
@@ -97,8 +216,9 @@ function altHizala() {
 
 function aracCubugu(b) {
   const I = Isaret.I, renk = Isaret.etkinRenk();
+  if (G.buyutec && I.arac !== 'sec') { G.buyutec = false; lupGizle(true); } // başka bir işaret aracı seçildi
   const sol = `${ic('chev').replace('<svg', '<svg style="transform:rotate(90deg)"')}`, sag = `${ic('chev').replace('<svg', '<svg style="transform:rotate(-90deg)"')}`;
-  $('#toolbar').innerHTML = `<button class="tb icon ${G.solAcik ? 'on' : ''}" data-act="solPanel" title="Sayfalar panelini ${G.solAcik ? 'gizle' : 'göster'}">${ic('sidebar')}</button><h1>Görüntüle</h1><span class="tsep"></span>
+  $('#toolbar').innerHTML = `<button class="tb icon ${G.solAcik ? 'on' : ''}" data-act="solPanel" title="Sayfalar panelini ${G.solAcik ? 'gizle' : 'göster'}">${ic('sidebar')}</button><h1 class="gvbaslik">Görüntüle</h1><span class="tsep"></span>
     <button class="tb icon" data-act="oncekiSayfa" title="Önceki sayfa (PageUp)">${sol}</button>
     <span class="sayac num"><input id="sayfaNo" value="${G.sayfa + 1}" aria-label="Sayfa"> / ${b.sayfaSayisi}</span>
     <button class="tb icon" data-act="sonrakiSayfa" title="Sonraki sayfa (PageDown)">${sag}</button>
@@ -108,8 +228,9 @@ function aracCubugu(b) {
     <div class="acolors ${renk ? '' : 'pasif'}" title="${renk ? 'Renk' : 'Renk seçmek için bir araç ya da işaret seçin'}">${Isaret.RENKLER.map((c) => `<button class="${renk === c[0] ? 'on' : ''}" data-renk="${c[0]}" title="${c[1]}" style="--c:${c[0]}"></button>`).join('')}</div>
     <span class="tspace"></span>
     ${!G.sagAcik && (b.isaretler.length || b.degisti) ? `<button class="btn primary sm" data-act="kaydet" title="İşaretleri kaydet (Ctrl+S)">${ic('save')}Kaydet</button>` : ''}
-    <button class="tb ${I.arac === 'yakala' ? 'on' : ''}" data-arac="yakala" title="Alan yakala (Y): bir alan çizin, panoya kopyalayın ya da PNG kaydedin">${ic('crop')}Yakala</button>
+    <button class="tb ${I.arac === 'yakala' ? 'on' : ''}" data-arac="yakala" title="Alan yakala (Y): bir alan çizin, panoya kopyalayın ya da PNG kaydedin">${ic('crop')}<span class="tbl">Yakala</span></button>
     <button class="tb icon" data-act="gorselKaydet" title="Bu sayfayı resim olarak kaydet">${ic('image')}</button>
+    <button class="tb ${G.buyutec ? 'on' : ''}" data-act="buyutec" title="Büyüteç (L): imlecin altını 3 kat büyütür">${ic('search')}<span class="tbl">Büyüteç</span></button>
     <div class="zoom"><button data-act="uzaklas" title="Uzaklaştır (Ctrl −)">${ic('minus')}</button><span class="num">%${yuzdeYaz()}</span><button data-act="yakinlas" title="Yakınlaştır (Ctrl +)">${ic('plus')}</button></div>
     <button class="tb icon ${G.sigdir ? 'on' : ''}" data-act="sigdir" title="Sayfa genişliğine sığdır (Ctrl 0)">${ic('fit')}</button>
     <span class="tsep"></span><button class="tb icon ${G.sagAcik ? 'on' : ''}" data-act="sagPanel" title="Sağ paneli ${G.sagAcik ? 'gizle' : 'göster'} (notlar, arama)">${ic('sidebar').replace('<svg', '<svg style="transform:scaleX(-1)"')}</button>`;
@@ -117,7 +238,7 @@ function aracCubugu(b) {
 
 function durumCiz(b) {
   const at = Isaret.ARACLAR.find((t) => t[0] === Isaret.I.arac);
-  Uygulama.durum(`<span><b>${esc(b.ad)}</b></span><span>Sayfa <b class="num" id="durumSayfa">${G.sayfa + 1} / ${b.sayfaSayisi}</b></span><span class="num">${boyutYaz(b.boyut)}</span><span><b class="num">${b.isaretler.length}</b> işaret</span>${b.degisti ? '<span class="mod"><i></i>Kaydedilmemiş değişiklik</span>' : ''}<span class="ahint">${ic(at[2])}${at[4]}</span>`);
+  Uygulama.durum(`<span><b>${esc(b.ad)}</b></span><span>Sayfa <b class="num" id="durumSayfa">${G.sayfa + 1} / ${b.sayfaSayisi}</b></span><span class="num">${boyutYaz(b.boyut)}${b.boyut > 10 * 1048576 ? ` <button class="lnk kuipucu-d" data-act="kucultAc" title="Bu dosya büyük: resimlerini küçültüp e-postaya sığdırın">Küçült</button>` : ''}</span><span><b class="num">${b.isaretler.length}</b> işaret</span>${b.degisti ? '<span class="mod"><i></i>Kaydedilmemiş değişiklik</span>' : ''}<span class="ahint">${G.buyutec ? `${ic('search')}Büyüteç: imleci sayfada gezdirin · kapatmak için L ya da Esc` : `${ic(at[2])}${at[4]}`}</span>`);
 }
 
 // ---- Sayfa alanı ----
@@ -132,10 +253,12 @@ function sayfaAlaniKur(b) {
   G.gozlemci?.disconnect();
   const s = G.olcek;
   c.classList.add('vsplit');
-  c.innerHTML = `<div class="vscroll"><div class="pages arac-${Isaret.I.arac}">${b.boyutlar.map((d, i) => `<div class="sayfa" data-i="${i}" style="width:${Math.floor(d.w * s)}px;height:${Math.floor(d.h * s)}px;--scale-factor:${s}"><div class="yer"></div><div class="textLayer"></div><div class="blayer" style="width:${d.w}px;height:${d.h}px;transform:scale(${s})"></div><div class="alayer" style="width:${d.w}px;height:${d.h}px;transform:scale(${s})"></div></div>`).join('')}</div></div>${seritHTML()}`;
+  c.innerHTML = `<div class="vscroll"><div class="pages arac-${Isaret.I.arac}${G.buyutec ? ' lupte' : ''}">${b.boyutlar.map((d, i) => `<div class="sayfa" data-i="${i}" style="width:${Math.floor(d.w * s)}px;height:${Math.floor(d.h * s)}px;--scale-factor:${s}"><div class="yer"></div><div class="textLayer"></div><div class="blayer" style="width:${d.w}px;height:${d.h}px;transform:scale(${s})"></div><div class="alayer" style="width:${d.w}px;height:${d.h}px;transform:scale(${s})"></div></div>`).join('')}</div></div>${seritHTML()}`;
   G.kurulan = b.id + '@' + s.toFixed(4);
   const sc = c.querySelector('.vscroll');
   Isaret.olaylariKur(sc.querySelector('.pages'));
+  sc.querySelector('.pages').addEventListener('pointermove', lupHareket);
+  sc.querySelector('.pages').addEventListener('pointerleave', () => lupGizle());
   Isaret.tumKatmanlariCiz(b);
   G.gozlemci = new IntersectionObserver((girisler) => {
     for (const g of girisler) if (g.isIntersecting) sayfaCiz(b, g.target);
@@ -147,6 +270,7 @@ function sayfaAlaniKur(b) {
   } else if (G.sayfa) sayfayaGit(G.sayfa, false);
   sc.addEventListener('scroll', () => {
     Isaret.cubukGizle();
+    if (G.buyutec) lupGizle();
     if (G._raf) return;
     G._raf = requestAnimationFrame(() => {
       G._raf = 0;
@@ -564,4 +688,4 @@ function dosyaDegistir(yon) {
 
 function solSekme(sekme) { const b = Belgeler.etkin; if (!b) return; b.solSekme = sekme; kucuklerCiz(b); }
 function yerImineGit(i) { const b = Belgeler.etkin, x = b?.anahat?.[i]; if (x) hedefeGit(b, x.dest); }
-const Goruntule = { seritHTML, Seritler, ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, solSekme, yerImineGit, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };
+const Goruntule = { buyutec: buyutecDegistir, lupGizle, seritHTML, Seritler, ciz: goruntuleCiz, panelCiz, altHizala, icBaglanti, solSekme, yerImineGit, bosArama, sayfayaGit, yakinlastir, sigdir, aramaGirdisi, aramaSonucunaGit, gorselKaydet, dosyaDegistir };

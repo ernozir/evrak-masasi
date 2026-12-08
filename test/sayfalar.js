@@ -209,7 +209,8 @@ const kontrol = (ad, kosul, ek = '') => { if (kosul) { gecti++; console.log('  �
   await p.click('.vscroll'); await p.keyboard.press('Control+z');
   await p.waitForFunction(() => !duzenEski(Belgeler.etkin) && Belgeler.etkin.duzen.find((d) => d.k === 2).r === 0, null, { timeout: 10000 }).catch(() => {});
   kontrol("Görüntüle'de Ctrl+Z sayfa dönüşünü geri aldı", await p.evaluate(() => Belgeler.etkin.duzen.find((d) => d.k === 2).r === 0));
-  await p.waitForFunction(() => document.querySelectorAll('#left .thumb img').length >= 2, null, { timeout: 8000 }).catch(() => {});
+  // Küçük resim yeniden çizilene kadar bekle (eski, yatay resim bir an daha ekranda kalabilir)
+  await p.waitForFunction(() => { const im = document.querySelector('#left .thumb[data-goto="1"] img'); return im && im.complete && im.naturalHeight > im.naturalWidth; }, null, { timeout: 8000 }).catch(() => {});
   const kucuk = await p.evaluate(() => { const im = document.querySelector('#left .thumb[data-goto="1"] img'); return im ? im.naturalHeight > im.naturalWidth : null; });
   kontrol('Sol paneldeki küçük resim geri alınan dönüşe göre yenilendi (dikey)', kucuk === true, String(kucuk));
 

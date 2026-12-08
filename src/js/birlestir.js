@@ -256,7 +256,7 @@ async function birlestirBaytlari() {
   if (BR.yerImi) yerImleriYaz(doc, basliklar);
   doc.setProducer('Evrak Masası'); doc.setCreator('Evrak Masası');
   doc.setTitle(adUret().ad.replace(/\.pdf$/i, ''));
-  return doc.save();
+  return akisliKaydet(doc); // işaretli belgelerin işaretleri birleşik dosyada da düzenlenebilir kalsın
 }
 
 const kullanilacak = () => BR.ogeler.filter((o) => o.hazir && !o.hata && !o.sifreli && secilenler(o));

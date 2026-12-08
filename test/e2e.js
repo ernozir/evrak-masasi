@@ -268,6 +268,66 @@ const kontrol = (ad, kosul, ek = '') => { if (kosul) { gecti++; console.log('  �
   await p.keyboard.press('Escape');
   await ekran('06_taranmis');
 
+  // Büyüteç (L): yalnız Seç'te; imlecin altını 3 kat büyütür, başka araç ya da Esc kapatır
+  await p.keyboard.press('h'); await p.keyboard.press('l'); await bekle(200);
+  kontrol('L: büyüteç açıldı, araç Seç oldu, düğme seçili', await p.evaluate(() => G.buyutec && Isaret.I.arac === 'sec' && document.querySelector('#toolbar [data-act="buyutec"]').classList.contains('on')));
+  const bs = await (await p.$('.sayfa[data-i="0"]')).boundingBox();
+  const mx = Math.round(bs.x + bs.width * 0.5), my = Math.round(bs.y + bs.height * 0.3);
+  await p.mouse.move(mx - 20, my); await p.mouse.move(mx, my, { steps: 3 });
+  await p.waitForFunction(() => { const L = document.querySelector('.gvlup'); return L && !L.hidden; }, null, { timeout: 10000 }).catch(() => {});
+  const lup = await p.evaluate(() => {
+    const L = document.querySelector('.gvlup'); if (!L || L.hidden) return null;
+    const r = L.getBoundingClientRect(), d = L.getContext('2d').getImageData(0, 0, L.width, L.height).data;
+    const renk = new Set(); for (let i = 0; i < d.length; i += 4 * 97) renk.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4));
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, renk: renk.size };
+  });
+  kontrol('Büyüteç imlecin üstünde, 240 px, içinde sayfa görüntüsü var', lup && Math.abs(lup.cx - mx) < 2 && Math.abs(lup.cy - my) < 2 && lup.w === 240 && lup.renk > 3, JSON.stringify(lup));
+  await ekran('06b_buyutec');
+  // Büyütme 3 kat: aynı nokta sayfada x kadar kayınca büyüteçte 3x kayar → uç noktada sayfa kenarı mercekte merkezden 1/3 uzaklıkta
+  const kenar = await p.evaluate(([x, y]) => {
+    const el = document.querySelector('.sayfa[data-i="0"]'), r = el.getBoundingClientRect();
+    return { sol: r.left, x, y };
+  }, [mx, my]);
+  await p.mouse.move(kenar.sol + 20, my); await bekle(150);
+  const kenarPx = await p.evaluate(() => { // mercekte sayfanın sol kenarı (gri → beyaz/görüntü geçişi) nerede?
+    const L = document.querySelector('.gvlup'), n = L.width, d = L.getContext('2d').getImageData(0, Math.floor(n / 2), n, 1).data;
+    for (let x = 0; x < n; x++) { const i = x * 4; if (!(d[i] === 0xcb && d[i + 1] === 0xd5 && d[i + 2] === 0xe1)) return x / (n / 240); }
+    return -1;
+  });
+  kontrol('Büyütme 3 kat (sayfa kenarı imlecin 20 px solunda → mercekte 60 px solunda)', Math.abs(kenarPx - (120 - 60)) <= 2, String(kenarPx));
+  // İşaretler de büyüteçte: taranmış sayfadaki dikdörtgen vurgunun ortası sarı görünür
+  const hlR = await p.evaluate(() => { const a = Belgeler.etkin.isaretler.find((x) => x.tur === 'hl'), r = a.rects[0], el = document.querySelector('.sayfa[data-i="0"]').getBoundingClientRect(); return [el.left + (r[0] + r[2] / 2) * G.olcek, el.top + (r[1] + r[3] / 2) * G.olcek]; });
+  await p.mouse.move(hlR[0], hlR[1], { steps: 3 }); await bekle(150);
+  const orta = () => p.evaluate(() => { const L = document.querySelector('.gvlup'), n = L.width; return [...L.getContext('2d').getImageData(n / 2, n / 2, 1, 1).data].slice(0, 3); });
+  const hlRenk = await orta();
+  kontrol('Büyüteçte vurgu görünür (merkez sarı)', hlRenk[0] > 180 && hlRenk[2] < hlRenk[0] - 80, JSON.stringify(hlRenk));
+  await p.mouse.move(5, 450); await bekle(150);
+  kontrol('Sayfanın dışında büyüteç gizlenir', await p.evaluate(() => document.querySelector('.gvlup')?.hidden !== false));
+  await p.keyboard.press('h'); await bekle(200);
+  kontrol('Başka araç (H) seçilince büyüteç kapanır', await p.evaluate(() => !G.buyutec && Isaret.I.arac === 'hl' && !document.querySelector('.gvlup')));
+  await p.keyboard.press('Escape'); await p.keyboard.press('l'); await bekle(100); await p.keyboard.press('Escape'); await bekle(100);
+  kontrol('Esc büyüteci kapatır', await p.evaluate(() => !G.buyutec && Isaret.I.arac === 'sec'));
+  // Yazı seçimi büyüteçte görünür; büyüteç açıkken seçim şeridi çıkmaz, kapanınca geri gelir
+  await p.click('.fcard[title*="KDV_Beyannamesi"]');
+  await p.waitForSelector('.vscroll .sayfa[data-i="0"] .textLayer span', { timeout: 10000 }); await bekle(400);
+  const sp = await p.evaluate(() => { const s = [...document.querySelectorAll('.sayfa[data-i="0"] .textLayer span')].find((x) => /\d{4,}/.test(x.textContent) && !x.children.length); const r = s.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 12), r.top + r.height / 2]; });
+  await p.mouse.dblclick(sp[0], sp[1]); await bekle(200);
+  kontrol('Seçim şeridi büyüteç kapalıyken çıkıyor', await p.evaluate(() => !getSelection().isCollapsed && document.querySelector('#secimCubugu').classList.contains('on')));
+  await p.keyboard.press('l'); await p.mouse.move(sp[0] + 3, sp[1]); await p.mouse.move(sp[0], sp[1]);
+  await p.waitForFunction(() => { const L = document.querySelector('.gvlup'); return L && !L.hidden; }, null, { timeout: 10000 }).catch(() => {});
+  await bekle(100);
+  const secRenk = await orta();
+  kontrol('Büyüteç açılınca seçim şeridi gizlenir, seçim büyüteçte mavi görünür', await p.evaluate(() => !document.querySelector('#secimCubugu').classList.contains('on') && !getSelection().isCollapsed) && secRenk[2] > secRenk[0] + 20, JSON.stringify(secRenk));
+  await ekran('06c_buyutec_secim');
+  await p.keyboard.press('l'); await bekle(200);
+  kontrol('Büyüteç kapanınca seçim şeridi geri gelir', await p.evaluate(() => document.querySelector('#secimCubugu').classList.contains('on')));
+  await p.evaluate(() => getSelection().removeAllRanges());
+  // 1280 px: araç çubuğu taşmaz (Yakala/Büyüteç yalnız simge, "Görüntüle" başlığı gizli)
+  await p.setViewportSize({ width: 1280, height: 800 }); await bekle(400);
+  const dar = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, etiket: getComputedStyle(document.querySelector('#toolbar [data-act="buyutec"] .tbl')).display }));
+  kontrol('1280 px: Görüntüle araç çubuğu taşmıyor, Büyüteç simge olarak duruyor', dar.w <= 1280 && dar.etiket === 'none', JSON.stringify(dar));
+  await p.setViewportSize({ width: 1440, height: 900 }); await bekle(400);
+
   // Koyu tema
   await p.click('[data-act="tema"]');
   await bekle(300);

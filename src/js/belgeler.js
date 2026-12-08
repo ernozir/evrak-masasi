@@ -163,7 +163,7 @@ async function duzenBaytlari(kaynak, duzen) {
     s.setRotation(degrees((((s.getRotation().angle + d.r) % 360) + 360) % 360));
   });
   artiklariAt(doc);
-  return doc.save({ useObjectStreams: false });
+  return akisliKaydet(doc);
 }
 
 // Silinen sayfaların artık nesnelerini atar: pdf-lib kendisi atmıyor, dosya küçülmüyordu.
@@ -181,6 +181,29 @@ function artiklariAt(doc) {
     else if (o instanceof PDFArray) for (const v of o.asArray()) yigin.push(v);
   }
   for (const [ref] of ctx.enumerateIndirectObjects()) if (!gorulen.has(ref.tag)) ctx.delete(ref);
+}
+
+// Bütün araçların kaydı: nesne akışları açık, PDF 1.5+ dosyalar şişmez (397 sayfalık bir dosya
+// akışlar açılınca 4,2 → 5,9 MB oluyordu). Evrak Masası işaretlerinin verisi (/EMVeri) sıkıştırılmış
+// akışa girer; dosya yeniden açılınca bulunabilsin diye işaretin görünüm akışına /EMIsaret imi konur.
+// Akış sözlükleri nesne akışına hiç girmez, im dosyada açıkça aranabilir.
+async function akisliKaydet(doc) {
+  const { PDFName, PDFDict, PDFArray, PDFStream, PDFBool } = PDFLib;
+  const N = (s) => PDFName.of(s);
+  let akisli = true;
+  for (const p of doc.getPages()) {
+    const a = p.node.lookup(N('Annots'));
+    if (!(a instanceof PDFArray)) continue;
+    for (let k = 0; k < a.size(); k++) {
+      const d = a.lookup(k);
+      if (!(d instanceof PDFDict) || !d.has(N('EMVeri'))) continue;
+      const ap = d.lookup(N('AP'));
+      const s = ap instanceof PDFDict ? ap.lookup(N('N')) : null;
+      if (s instanceof PDFStream) s.dict.set(N('EMIsaret'), PDFBool.True);
+      else akisli = false; // görünümü olmayan (bozuk) işaret: eski yol, veri açıkta kalsın
+    }
+  }
+  return doc.save({ useObjectStreams: akisli });
 }
 
 // Sayfayı küçük resim olarak çizer (JPEG adresi döner). genislik: CSS pikseli.

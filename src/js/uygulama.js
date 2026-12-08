@@ -2,7 +2,7 @@
 // Uygulama kabuğu: başlık çubuğu, sekmeler, araç şeridi, Başlangıç ekranı, ayarlar, yardım,
 // komut paleti, kısayollar ve olay dağıtımı.
 
-const SURUM = 'v0.4';
+const SURUM = 'v0.5';
 const D = { arac: 'giris', tema: depo.al('tema', 'sistem'), palet: false };
 
 const ARAC_SERIDI = [
@@ -11,11 +11,12 @@ const ARAC_SERIDI = [
   { id: 'goruntule', ad: 'Görüntüle', ikon: 'eye' },
   { id: 'sayfalar', ad: 'Sayfalar', ikon: 'grid' },
   { id: 'bol', ad: 'Böl', ikon: 'split' },
+  { id: 'kucult', ad: 'Küçült', ikon: 'shrink' },
   { ayrac: true },
   { id: 'birlestir', ad: 'Birleştir', ikon: 'merge' },
   { id: 'fotograf', ad: 'Fotoğraftan PDF', ikon: 'camera' },
 ];
-const BELGE_ARACLARI = ['goruntule', 'sayfalar', 'bol']; // belge sekmesine bağlı araçlar (Birleştir ve Fotoğraftan PDF belgesiz çalışır)
+const BELGE_ARACLARI = ['goruntule', 'sayfalar', 'bol', 'kucult']; // belge sekmesine bağlı araçlar (Birleştir ve Fotoğraftan PDF belgesiz çalışır)
 
 function temaUygula() {
   const koyu = D.tema === 'koyu' || (D.tema === 'sistem' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -52,7 +53,8 @@ function girisCiz() {
     ['klasorAc', 'Klasördeki belgeleri gez', 'Bir klasörü açın, dosyalar arasında tek tıkla geçin', 'folder', '#0d9488'],
     ['sayfalarAc', 'Sayfaları düzenle', 'Sil, döndür, sürükleyerek sırala, boş sayfaları bul', 'grid', '#7c3aed'],
     ['birlestirAc', 'Birleştir', 'Beyanname, tahakkuk ve dekontu tek dosyada toplayın', 'merge', '#2563eb'],
-    ['bolAc', 'Böl', 'Aralıkla, belgelere ya da boyuta göre ayrı dosyalara bölün', 'split', '#db2777', true],
+    ['bolAc', 'Böl', 'Aralıkla, belgelere ya da boyuta göre ayrı dosyalara bölün', 'split', '#db2777'],
+    ['kucultAc', 'Küçült', 'Taranmış ve fotoğraflı PDF dosyalarını e-postaya sığacak kadar küçültün', 'shrink', '#059669', true],
     ['fotografAc', 'Fotoğraftan PDF', 'Fiş ve dekont fotoğraflarını düzgün bir PDF yapın', 'camera', '#ea580c'],
   ];
   $('#center').innerHTML = `<div class="home">
@@ -78,9 +80,11 @@ function ciz() {
   if (D.arac === 'giris') girisCiz();
   else if (D.arac === 'sayfalar') Sayfalar.ciz();
   else if (D.arac === 'bol') Bol.ciz();
+  else if (D.arac === 'kucult') Kucult.ciz();
   else if (D.arac === 'birlestir') Birlestir.ciz();
   else if (D.arac === 'fotograf') Fotograf.ciz();
   else Goruntule.ciz();
+  if (D.arac !== 'goruntule') Goruntule.lupGizle();
 }
 
 async function belgeAc(b) {
@@ -90,7 +94,7 @@ async function belgeAc(b) {
     if (baytBirakilabilir(eski)) { belgeBosalt(eski); baytBirak(eski); }
   }
   Belgeler.etkin = b;
-  D.arac = D.hedefArac || (D.arac === 'sayfalar' || D.arac === 'bol' ? D.arac : 'goruntule'); // Sayfalar ya da Böl'deyken dosya değişince orada kalınır
+  D.arac = D.hedefArac || (['sayfalar', 'bol', 'kucult'].includes(D.arac) ? D.arac : 'goruntule'); // Sayfalar, Böl ya da Küçült'teyken dosya değişince orada kalınır
   D.hedefArac = null;
   G.sayfa = 0;
   G.arama = b.arama || (b.arama = Goruntule.bosArama()); // her belgenin araması kendinde kalır
@@ -147,14 +151,15 @@ function yardim() {
   pencere({
     baslik: 'Evrak Masası · Yardım',
     genislik: 560,
-    icerik: `<p>PDF dosyalarınızı internete yüklemeden, bu bilgisayarda görüntüleyip işaretlemenizi, sayfalarını düzenlemenizi, birleştirmenizi, bölmenizi ve fiş fotoğraflarından PDF yapmanızı sağlar. Program tek bir HTML dosyasıdır; çift tıklayınca tarayıcıda açılır.</p>
+    icerik: `<p>PDF dosyalarınızı internete yüklemeden, bu bilgisayarda görüntüleyip işaretlemenizi, sayfalarını düzenlemenizi, birleştirmenizi, bölmenizi, küçültmenizi ve fiş fotoğraflarından PDF yapmanızı sağlar. Program tek bir HTML dosyasıdır; çift tıklayınca tarayıcıda açılır.</p>
       <table class="ktab">${[
         ['Ctrl O', 'Dosya aç'], ['Ctrl K', 'Komut ara'], ['Ctrl S', 'İşaretleri kaydet'], ['Ctrl F', 'Belgede ara'],
         ['R', 'Sayfalar ve Fotoğraftan PDF: sağa döndür (Shift R sola)'], ['Delete', 'Sayfalar: seçili sayfaları sil'], ['Ctrl A', 'Sayfalar: tümünü seç'], ['E', 'Sayfalar: seçili sayfaları ayrı PDF yap'],
         ['K', 'Böl: seçili sayfadan önce kes / kesimi kaldır'], ['Esc', 'Böl: makasla yapılan kesimleri sıfırla'],
+        ['1 2 3', 'Küçült: Hafif / Dengeli / Güçlü'], ['Ctrl + Ctrl −', 'Küçült: önizlemeyi yakınlaştır / uzaklaştır (Ctrl 0 sığdırır)'], ['← →', 'Küçült: karşılaştırma perdesini kaydır'],
         ['V', 'Seç'], ['H', 'Vurgula (yazı seçiliyse hemen vurgular)'], ['U', 'Altını çiz'], ['S', 'Üstünü çiz'], ['N', 'Not ekle'], ['P', 'Kalem'], ['B', 'Kutu'], ['T', 'Yazı'],
-        ['Y', 'Alan yakala: kopyala ya da PNG kaydet'], ['← →', 'Fotoğraftan PDF: önceki / sonraki fotoğraf'], ['Ctrl S', 'Birleştir: birleştir ve kaydet · Böl: böl ve kaydet · Fotoğraftan PDF: PDF oluştur'], ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
-        ['PageUp PageDown', 'Önceki / sonraki sayfa'], ['Alt ← Alt →', 'Önceki / sonraki dosya'], ['Ctrl + Ctrl −', 'Yakınlaştır / uzaklaştır'], ['Ctrl 0', 'Sayfaya sığdır'],
+        ['Y', 'Alan yakala: kopyala ya da PNG kaydet'], ['← →', 'Fotoğraftan PDF: önceki / sonraki fotoğraf'], ['Ctrl S', 'Birleştir: birleştir ve kaydet · Böl: böl ve kaydet · Küçült: küçült ve kaydet · Fotoğraftan PDF: PDF oluştur'], ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
+        ['PageUp PageDown', 'Önceki / sonraki sayfa'], ['Alt ← Alt →', 'Önceki / sonraki dosya'], ['Ctrl + Ctrl −', 'Yakınlaştır / uzaklaştır'], ['Ctrl 0', 'Sayfaya sığdır'], ['L', 'Büyüteç: imlecin altını 3 kat büyütür'],
       ].map(([k, a]) => satir(k, a)).join('')}</table>
       <p class="hint">${SURUM} · “Vergide Yapay Zekâ” eğitim serisi için hazırlanmıştır. Açık kaynak bileşenler: pdf.js (Mozilla, Apache-2.0), pdf-lib (MIT). Fiş kenarı bulma ve düzeltme programın kendi kodudur; yapay zekâ servisi kullanılmaz.</p>`,
     dugmeler: [{ yazi: 'Kapat', birincil: true, deger: true }],
@@ -177,8 +182,12 @@ const KOMUTLAR = () => [
   ['Böl', 'Her sayfayı ayrı kaydet', 'layers', '', () => Bol.ac({ yontem: 'her', n: 1 })],
   ['Böl', 'Yer imlerine göre böl', 'file', '', () => Bol.ac({ yontem: 'belge' })],
   ['Böl', 'Boyut sınırıyla böl', 'shrink', '', () => Bol.ac({ yontem: 'boyut' })],
+  ['Küçült', 'Bu belgeyi küçült', 'shrink', '', () => Kucult.ac()],
+  ['Küçült', 'Küçült: hedef boyut (en fazla 10 MB)', 'shrink', '', () => Kucult.ac({ hedefMB: 10 })],
+  ['Küçült', 'Açık dosyaların hepsini küçült (ZIP)', 'layers', '', () => Kucult.ac({ toplu: true })],
   ['Araçlar', 'Birleştir', 'merge', '', () => EYLEMLER.birlestirAc()],
   ['Araçlar', 'Böl', 'split', '', () => EYLEMLER.bolAc()],
+  ['Araçlar', 'Küçült', 'shrink', '', () => EYLEMLER.kucultAc()],
   ['Araçlar', 'Beyanname paketi yap', 'pkg', '', () => { Birlestir.BR.sira = 'paket'; depo.yaz('birlestirSira', 'paket'); EYLEMLER.birlestirAc(); }],
   ['Araçlar', 'Bu belgeyi birleştirmeye ekle', 'plus', '', () => Birlestir.buBelgeyiEkle()],
   ['Araçlar', 'Açık belgelerin hepsini birleştirmeye ekle', 'layers', '', () => Birlestir.acikBelgelerdenEkle()],
@@ -189,6 +198,7 @@ const KOMUTLAR = () => [
   ['Görünüm', 'Yakınlaştır', 'plus', 'Ctrl +', () => Goruntule.yakinlastir(1)],
   ['Görünüm', 'Uzaklaştır', 'minus', 'Ctrl −', () => Goruntule.yakinlastir(-1)],
   ['Görünüm', 'Sayfa genişliğine sığdır', 'fit', 'Ctrl 0', () => Goruntule.sigdir()],
+  ['Görünüm', 'Büyüteç aç / kapat', 'search', 'L', () => Goruntule.buyutec()],
   ['Görünüm', 'Sayfalar panelini aç / kapat', 'sidebar', '', () => EYLEMLER.solPanel()],
   ['Görünüm', 'Sağ paneli (notlar, arama) aç / kapat', 'sidebar', '', () => EYLEMLER.sagPanel()],
   ['Görünüm', 'Açık / koyu tema', 'moon', '', () => temaDegistir()],
@@ -247,12 +257,13 @@ const EYLEMLER = {
   dosyaAc: () => dosyaSec(), dosyaEkle: () => dosyaSec(), klasorAc: () => dosyaSec({ klasor: true }),
   birlestirAc: () => { D.arac = 'birlestir'; ciz(); }, fotografAc: () => { D.arac = 'fotograf'; ciz(); },
   bolAc: () => Bol.ac(),
+  kucultAc: () => Kucult.ac(),
   sonTemizle: async () => { await Son.temizle(); bildirim('Son açılanlar listesi temizlendi'); ciz(); },
   tema: temaDegistir, palet: paletAc, ayarlar, yardim, belgeKapat: () => belgeKapat(), yukle: () => Kurulum.yukle(),
   oncekiSayfa: () => Goruntule.sayfayaGit(Math.max(0, G.sayfa - 1)),
   sonrakiSayfa: () => Goruntule.sayfayaGit(Math.min(Belgeler.etkin.sayfaSayisi - 1, G.sayfa + 1)),
   oncekiDosya: () => Goruntule.dosyaDegistir(-1), sonrakiDosya: () => Goruntule.dosyaDegistir(1),
-  yakinlas: () => Goruntule.yakinlastir(1), uzaklas: () => Goruntule.yakinlastir(-1), sigdir: () => Goruntule.sigdir(),
+  yakinlas: () => Goruntule.yakinlastir(1), uzaklas: () => Goruntule.yakinlastir(-1), sigdir: () => Goruntule.sigdir(), buyutec: () => Goruntule.buyutec(),
   serit: () => { G.seritAcik = !G.seritAcik; depo.yaz('seritAcik', G.seritAcik); Seritler.guncelle(); Goruntule.altHizala(); },
   solPanel: () => { G.solAcik = !G.solAcik; depo.yaz('solAcik', G.solAcik); ciz(); },
   sagPanel: () => { G.sagAcik = !G.sagAcik; depo.yaz('sagAcik', G.sagAcik); ciz(); },
@@ -348,6 +359,7 @@ function olaylariKur() {
     const b = Belgeler.etkin;
     if (D.arac === 'sayfalar') return Sayfalar.tus(e);
     if (D.arac === 'bol') return Bol.tus(e);
+    if (D.arac === 'kucult') return Kucult.tus(e);
     if (D.arac === 'birlestir') return Birlestir.tus(e);
     if (D.arac === 'fotograf') return Fotograf.tus(e);
     if (D.arac !== 'goruntule' || !b?.pdf) return;
@@ -364,6 +376,8 @@ function olaylariKur() {
     if (e.key === 'PageDown') { e.preventDefault(); return EYLEMLER.sonrakiSayfa(); }
     if (e.key === 'PageUp') { e.preventDefault(); return EYLEMLER.oncekiSayfa(); }
     if ((e.key === 'Delete' || e.key === 'Backspace') && Isaret.I.secili) { e.preventDefault(); return Isaret.isaretSil(b, Isaret.I.secili); }
+    if (k === 'l') { e.preventDefault(); return Goruntule.buyutec(); }
+    if (e.key === 'Escape' && G.buyutec) return Goruntule.buyutec(false);
     if (e.key === 'Escape') { if (Isaret.I.arac !== 'sec' || Isaret.I.secili) { Isaret.I.secili = null; Isaret.aracSec('sec'); } getSelection()?.removeAllRanges(); Isaret.cubukGizle(); return; }
     const arac = Isaret.ARACLAR.find((t) => t[3].toLowerCase() === k);
     if (arac) { e.preventDefault(); Isaret.aracSec(arac[0]); }
@@ -378,7 +392,7 @@ function olaylariKur() {
   }, { passive: false });
 
   let boyutZamani;
-  addEventListener('resize', () => { clearTimeout(boyutZamani); boyutZamani = setTimeout(() => { if (D.arac === 'goruntule') { if (G.sigdir) ciz(); else Goruntule.altHizala(); } else if (D.arac === 'sayfalar' || D.arac === 'bol') Goruntule.altHizala(); }, 180); });
+  addEventListener('resize', () => { clearTimeout(boyutZamani); boyutZamani = setTimeout(() => { if (D.arac === 'goruntule') { if (G.sigdir) ciz(); else Goruntule.altHizala(); } else if (D.arac === 'sayfalar' || D.arac === 'bol') Goruntule.altHizala(); else if (D.arac === 'kucult') Kucult.yenidenBoyutla(); }, 180); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (D.tema === 'sistem') ciz(); });
   addEventListener('beforeunload', (e) => { if (Belgeler.liste.some((b) => b.degisti)) { e.preventDefault(); e.returnValue = ''; } });
 }
@@ -397,6 +411,7 @@ const Uygulama = { ciz, duzen, durum, mesgul, panelCiz: () => Goruntule.panelCiz
   Sayfalar.olaylariKur();
   Birlestir.olaylariKur();
   Bol.olaylariKur();
+  Kucult.olaylariKur();
   Fotograf.olaylariKur();
   ciz();
   Son.yukle().then(() => { if (Son.liste.length && D.arac === 'giris') ciz(); });

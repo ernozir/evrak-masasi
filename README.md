@@ -52,9 +52,10 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 2. Klasör açtıysanız dosyalar alttaki şeritte listelenir; **Alt + ← / →** ile dosyalar arasında geçebilirsiniz.
 3. Sayfaları silmek, döndürmek ya da sıralamak için soldaki **Sayfalar** aracına geçin.
 4. Büyük bir PDF dosyasını ayrı dosyalara ayırmak için **Böl** aracına geçin (aralıkla, her N sayfada, belgelere göre, boyut sınırıyla ya da boş sayfalardan).
-5. Birden çok PDF dosyasını tek dosyada toplamak için **Birleştir**, fiş ve dekont fotoğraflarından PDF yapmak için **Fotoğraftan PDF** aracını açın. Yalnız fotoğraf bırakırsanız Fotoğraftan PDF, PDF ile fotoğrafı karışık bırakırsanız Birleştir kendiliğinden açılır.
+5. Taranmış ya da fotoğraflı bir PDF e-postaya sığmıyorsa **Küçült** aracına geçin: seviyeyi seçin, asıl ile küçültülmüş sayfayı karşılaştırın, kaydedin.
+6. Birden çok PDF dosyasını tek dosyada toplamak için **Birleştir**, fiş ve dekont fotoğraflarından PDF yapmak için **Fotoğraftan PDF** aracını açın. Yalnız fotoğraf bırakırsanız Fotoğraftan PDF, PDF ile fotoğrafı karışık bırakırsanız Birleştir kendiliğinden açılır.
 
-### Neler var? (sürüm 0.4)
+### Neler var? (sürüm 0.5)
 
 | Özellik | Açıklama |
 |---|---|
@@ -74,9 +75,18 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 | **Fotoğraftan PDF** (0.3) | Fiş ve dekont fotoğraflarında kâğıdın kenarlarını bulur, masayı keser, eğikliği düzeltir. Köşeler tutamaçlarla elle düzeltilebilir (büyüteçle). Görünüm: Orijinal, **Belge** (kâğıdı beyazlatır, yazıyı koyulaştırır), Gri, Siyah-beyaz. Bir sayfaya 1, 2 ya da 4 fiş; A4 ya da fiş boyutu; çekim tarihine göre sıralama. Kenar bulma yapay zekâ servisi kullanmaz, programın içinde yapılır. |
 | **Böl** (0.4) | Açık PDF dosyasını ayrı dosyalara böler: **Aralık** (`1-3, 5, 8-10`; yazılmayan sayfalar dışarıda kalır ya da isterseniz onlar da ayrı dosya olur), **Her N sayfa** (her sayfa ayrı dahil), **Belgelere göre** (yer imlerinden; yer imi yoksa sayfanın yazısından: beyanname, tahakkuk, dekont, fatura numarası), **Boyut sınırı** (5 / 10 / 20 MB ya da elle), **Boş sayfadan** (çift taraflı taramadaki boş ayraç sayfaları atılır). Her parça ızgarada renkli bir kutudur; iki sayfanın arasına tıklayınca (makas) kesim eklenir ya da kalkar. Dosya adları şablondan: `{AD}_{NO}_s{SAYFALAR}` ya da belgelere göre `Fatura_ORN2026000201_Deneme_Gida.pdf`; her ad elle değiştirilebilir. Tek parça PDF olarak kaydedilip yeni sekmede açılır; çok parça tek ZIP dosyasında ya da ayrı ayrı iner. Yer imleri, işaretler ve belge içi bağlantılar parçalara taşınır. Asıl dosya değişmez. |
 | **Ayrı PDF yap** (0.4) | Sayfalar aracında seçili sayfaları (belgedeki sırasıyla) yeni bir PDF dosyası yapar: `Dosya_s2-4-7.pdf`. **Böl'de aç** seçimi Böl aracına aralık olarak taşır. Görüntüle'de bir sayfa küçük resmine sağ tıklayınca o sayfadan bölünür. |
+| **Küçült** (0.5) | Taranmış ve fotoğraflı PDF dosyalarındaki resimleri küçültür; yazılar seçilebilir ve aranabilir kalır, yer imleri, notlar, işaretler ve bağlantılar yerinde durur. Üç seviye: **Hafif** (200 dpi, baskıya ve arşive uygun), **Dengeli** (150 dpi, varsayılan), **Güçlü** (110 dpi, en küçük). Her seviyenin sonucu kaydetmeden önce MB olarak görünür. Asıl ile küçültülmüş sayfa perdeyle yan yana karşılaştırılır; sayfa yakınlaştırılınca (%25–300) perde küçük yazıda da çalışır. **Hedef boyut** (5 / 10 / 20 MB ya da elle) sınıra sığan en kaliteli seviyeyi seçer; Güçlü bile sığmazsa **Böl**'e boyut sınırıyla geçilir. Resimler yalnızca sayfada çizildikleri boyuta göre küçültülür, hiçbiri büyütülmez; küçülmeyen resim olduğu gibi kalır. Dosya adı `{AD}_kucuk.pdf`. Uydurma 13 sayfalık taranmış faturalarda 29,6 MB → Dengeli 1,5 MB. |
+| **Toplu küçültme** (0.5) | Açık bütün dosyaları aynı seviyede (ya da hedef boyutla, her dosya için ayrı) küçültür ve tek ZIP olarak indirir; tabloda her dosyanın önce/sonra boyutu görünür. Küçülmeyen dosya ZIP'e asıl hâliyle girer, şifreli dosya atlanır. |
+| **Görüntüle büyüteci** (0.5) | **Büyüteç** düğmesi ya da **L**: imlecin altını 3 kat büyütür; fişteki küçük rakama sayfayı büyütmeden bakılır. Seçilen yazı, işaretler ve arama sonuçları mercekte de görünür. Seç aracıyla çalışır; başka bir araç ya da **Esc** kapatır. |
+| Böl ve Görüntüle bağlantıları (0.5) | Böl'de tek sayfası sınırdan büyük dosya uyarısında **Küçült** düğmesi; Görüntüle'de 10 MB'tan büyük dosyanın durum çubuğunda **Küçült** bağlantısı. |
 | **Son çalışılan dosyalar** (0.3) | Başlangıç ekranında son açılan dosya ve klasörler. **Varsayılan kapalıdır**, Ayarlar'dan açılır. Yalnızca dosya adı ve erişim izni bu bilgisayarda, tarayıcının deposunda tutulur; dosyanın içeriği saklanmaz. Açarken tarayıcı bir kez izin sorar. |
 
 Döndürme sayfayı yeniden çizmez, yalnızca yönünü değiştirir: yazı seçilebilir kalır, kalite düşmez. Silinen sayfaların verisi dosyadan da atılır.
+
+#### 0.5'teki düzeltmeler
+
+- Sayfalar aracında kaydetme, Böl ve işaretli kayıt, sıkıştırılmış (PDF 1.5 ve sonrası) dosyaları büyütüyordu: 4 MB'lık 397 sayfalık bir dosya kaydedilince 6 MB'a çıkabiliyordu. Artık büyütmüyor. 0.4'te kaydedilen işaretler okunmaya devam eder.
+- Dar pencerede (1280 px) Görüntüle araç çubuğu taşmıyor: Yakala ve Büyüteç yalnız simge olarak durur.
 
 #### 0.3'teki düzeltmeler
 
@@ -92,7 +102,7 @@ Döndürme sayfayı yeniden çizmez, yalnızca yönünü değiştirir: yazı se�
 - Çift tıklanarak açılan tek dosyalık sürümde klasörü pencereye sürükleyince "Dosya seçilmedi" uyarısı çıkmıyor.
 - Yan ya da ters gelen (döndürülmüş) sayfalarda yazı seçilip işaretlenebiliyor.
 
-Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar. Sayfalar aracında **R** sağa, **Shift + R** sola döndürür, **Delete** siler, **Ctrl/Cmd + Z** geri alır. **E** seçili sayfaları ayrı PDF yapar. Böl'de seçili sayfada **K** o sayfadan önce keser (ya da kesimi kaldırır), **Esc** makasla yapılan değişiklikleri sıfırlar, **Ctrl/Cmd + S** böler ve kaydeder. Fotoğraftan PDF'te **R** döndürür, **Delete** çıkarır, **← / →** fotoğraflar arasında geçer. Tüm kısayollar için programda **F1**.
+Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar, **L** büyüteci açar. Sayfalar aracında **R** sağa, **Shift + R** sola döndürür, **Delete** siler, **Ctrl/Cmd + Z** geri alır. **E** seçili sayfaları ayrı PDF yapar. Böl'de seçili sayfada **K** o sayfadan önce keser (ya da kesimi kaldırır), **Esc** makasla yapılan değişiklikleri sıfırlar, **Ctrl/Cmd + S** böler ve kaydeder. Küçült'te **1 / 2 / 3** seviyeyi seçer, **← / →** perdeyi kaydırır, **Ctrl/Cmd + / −** yakınlaştırır (**Ctrl/Cmd + 0** sığdırır), **PageUp / PageDown** sayfa değiştirir, **Ctrl/Cmd + S** küçültür ve kaydeder. Fotoğraftan PDF'te **R** döndürür, **Delete** çıkarır, **← / →** fotoğraflar arasında geçer. Tüm kısayollar için programda **F1**.
 
 ### Bilinen sınırlar
 
@@ -113,6 +123,10 @@ Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar. Say
 - Şifreli PDF bölünemez; e-imzalı bir dosya bölününce parçalarda imza geçersiz olur (program uyarır).
 - Bölünen parçaların toplam boyutu asıl dosyadan büyük olabilir: yazı tipi gibi ortak parçalar her dosyaya ayrı ayrı girer. **Boyut sınırı** tahminle böler, kaydederken her parçayı ölçer; sınırı aşan parçayı ikiye ayırır. Tek sayfası sınırdan büyük dosyada uyarır.
 - Böl'de form alanları (doldurulabilir PDF) ve adlandırılmış hedefli bağlantıların her türü denenmedi.
+- Küçült yalnızca resimleri küçültür. Yazı tipleri ve yazıdan oluşan dosyalar küçülmez ("küçültülecek resim yok" der). Şu resimler olduğu gibi kalır ve panelde sayılır: CMYK (matbaa rengi), JPEG 2000, siyah-beyaz (1 bit, faks sıkıştırması) ve 16 bit resimler.
+- Küçültülen resimler JPEG olarak yeniden yazılır, yani kayıplıdır. Küçük yazıyı yakınlaştırıp perdeyle kontrol edin; okunmuyorsa bir üst seviyeyi seçin. Asıl dosya değişmez.
+- Şifreli PDF küçültülemez; e-imzalı bir dosya küçültülünce imzası geçersiz olur (program uyarır).
+- Çok büyük dosyalarda (yüzlerce MB) küçültme bilgisayarın belleğini zorlayabilir; böyle dosyayı önce Böl ile parçalayın.
 - Mac'in yerleşik **unzip** komutu Türkçe harfli adları bozabildiği için ZIP içindeki adlar İngilizce harflere çevrilir (`Kasım` → `Kasim`).
 - Chrome ve Edge'de denenmiştir. Safari ve Firefox'ta denenmedi.
 
@@ -199,7 +213,7 @@ node derle.js        # src/ + lib/ → dist/Evrak-Masasi.html (tek dosya) ve doc
 
 - `src/` kaynak dosyalar (ayrı ayrı okunabilsin diye), `lib/` kütüphaneler, `derle.js` hepsini tek dosyada birleştirir.
 - Program çift tıklanarak (`file://`) açıldığı için pdf.js özel bir yolla yüklenir; ayrıntı `src/js/motor.js` başında.
-- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576); `test/tarama.js` uydurma çift taraflı tarama belgesini (`Tarama_Cift_Tarafli.pdf`: boş arka yüzler, ters ve yan sayfalar) üretir. `test/fotograf.js` uydurma fiş ve dekont fotoğraflarını (`test/ornek-foto`; farklı zeminler, eğik çekim, parlama, buruşuk kâğıt, HEIC) üretir; `test/ek_ornekler.py` şifreli ve e-imzalı örnekleri (`test/ornek-ek`). `test/e2e.js` programı uçtan uca dener, `test/sayfalar.js` Sayfalar aracını, alan yakalamayı ve 0.2 düzeltmelerini, `test/birlestir.js` Birleştir, Beyanname paketi, Fotoğraftan PDF (kenar bulma hatası, Belge görünümü, yerleşim) ve son açılanları, `test/bolfikstur.js` Böl için uydurma 40 sayfalık dosyayı (`test/ornek-bol`), `test/bol.js` Böl aracını ve Ayrı PDF yap'ı, `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
+- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576); `test/tarama.js` uydurma çift taraflı tarama belgesini (`Tarama_Cift_Tarafli.pdf`: boş arka yüzler, ters ve yan sayfalar) üretir. `test/fotograf.js` uydurma fiş ve dekont fotoğraflarını (`test/ornek-foto`; farklı zeminler, eğik çekim, parlama, buruşuk kâğıt, HEIC) üretir; `test/ek_ornekler.py` şifreli ve e-imzalı örnekleri (`test/ornek-ek`). `test/e2e.js` programı uçtan uca dener, `test/sayfalar.js` Sayfalar aracını, alan yakalamayı ve 0.2 düzeltmelerini, `test/birlestir.js` Birleştir, Beyanname paketi, Fotoğraftan PDF (kenar bulma hatası, Belge görünümü, yerleşim) ve son açılanları, `test/bolfikstur.js` Böl için uydurma 40 sayfalık dosyayı (`test/ornek-bol`), `test/bol.js` Böl aracını ve Ayrı PDF yap'ı, `test/kucultfikstur.js` Küçült için uydurma büyük dosyaları (`test/ornek-kucult`: 300 dpi taranmış faturalar, 12 MP telefon fotoğrafları, resimli katalog, kayıpsız tarama, dokunulmaması gereken resimler; büyük oldukları için depoya girmez, `test/kucult.js` yoksa kendisi üretir), `test/kucult.js` Küçült aracını, toplu küçültmeyi ve Böl/Görüntüle bağlantılarını, `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
 
 ## Lisanslar
 

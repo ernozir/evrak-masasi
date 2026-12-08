@@ -1,0 +1,77 @@
+/* ---- v0.5: Küçült ---- */
+
+/* Başlangıç: yedi görev kartı */
+.tasks{grid-template-columns:repeat(7,1fr);gap:10px}
+.task small{font-size:11.5px}
+
+/* Önizleme: asıl | küçültülmüş, aralarında sürüklenen perde */
+.kuon{position:relative;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 28px 12px;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.kukaydir{position:relative;flex:1 1 auto;min-height:0;align-self:stretch;display:flex;overflow:hidden}
+.kukaydir.yakin{overflow:auto}
+.kusahne{position:relative;flex:none;margin:auto;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.18),0 8px 24px rgba(15,23,42,.10);cursor:ew-resize;touch-action:none;user-select:none}
+.kusahne canvas.kuasil,.kusahne canvas.kuyeni{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kuperde{position:absolute;top:0;bottom:0;width:0;pointer-events:none}
+.kuperde i{position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#f59e0b;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.kuperde i::after{content:"";position:absolute;top:var(--tuty,50%);left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#f59e0b;
+  box-shadow:0 1px 4px rgba(15,23,42,.3);background-image:linear-gradient(90deg,transparent 7px,#fff 7px,#fff 9px,transparent 9px,transparent 17px,#fff 17px,#fff 19px,transparent 19px)}
+.kuet{position:absolute;top:var(--ety,10px);white-space:nowrap;font-size:11.5px;font-weight:700;color:#fff;background:rgba(15,23,42,.72);padding:3px 8px;border-radius:6px}
+.kuet.sol{right:12px}
+.kuet.sag{left:12px;background:#047857}
+.kubekle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--panel) 55%,transparent);color:var(--ink);pointer-events:none}
+.kubekle[hidden]{display:none}
+.kubekle small{color:var(--muted)}
+.kuipucu{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px}
+.kuipucu svg.i{width:14px;height:14px}
+.kuipucu kbd{font-size:10.5px;color:var(--ink-2);border-color:var(--line-2);background:var(--panel-2)}
+
+/* Sağ panel: seviye kartları */
+.kuseviyeler{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.kusev{position:relative;overflow:hidden;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px 8px;cursor:pointer;color:var(--ink-2);display:flex;flex-direction:column;gap:2px}
+.kusev:hover{border-color:var(--line-2)}
+.kusev.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-ring)}
+.kust{display:flex;align-items:center;gap:8px}
+.kust b{font-size:13px;color:var(--ink)}
+.kuboy{margin-left:auto;font-weight:750;font-size:13px;color:var(--ink);display:inline-flex;align-items:center}
+.kuboy .spin{width:14px;height:14px;border-width:2px}
+.kubekliyor{font-weight:500;font-size:11px;color:var(--muted)}
+.kusev small{font-size:11.5px;color:var(--muted)}
+.kusev small b{color:var(--ok);font-weight:700}
+.kusev em,.kutablo em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;display:inline-flex;align-items:center;gap:3px}
+.kusev em svg.i{width:11px;height:11px}
+.sigar{background:var(--ok-soft);color:var(--ok)}
+.sigmaz{background:var(--warn-soft);color:var(--warn)}
+.kubar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+.kubar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.kuhedefk .check{padding:0}
+.kuhedef{margin-top:8px;align-items:center}
+.kusig{margin-top:10px}
+.kusig .btn{margin-top:8px}
+.kuoz{display:flex;gap:8px;font-size:12px;line-height:1.45;color:var(--ink-2);margin-bottom:7px}
+.kuoz svg.i{width:15px;height:15px;flex:none;margin-top:1px;color:var(--ok)}
+.kuoz.bilgi svg.i{color:var(--accent-ink)}
+#kuOzet .note{margin-bottom:8px}
+#kuAd{word-break:break-all;color:var(--ink)}
+.bluyari .btn.sm svg.i{width:14px;height:14px}
+
+/* Görüntüle durum çubuğu: büyük dosyada "Küçült" */
+#status .kuipucu-d{font-size:inherit;margin-left:4px}
+
+/* Toplu küçültme */
+.kutoplu{padding:24px;overflow:auto;min-height:0;height:100%;box-sizing:border-box}
+.kutoplu .card{max-width:980px;margin:0 auto}
+.kutoplu .card>.hint{padding:0 16px 14px;margin:0}
+.kutablo{width:100%;border-collapse:collapse;font-size:12.5px}
+.kutablo th{text-align:left;font-size:11px;font-weight:650;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line)}
+.kutablo td{padding:9px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.kutablo td.ad{width:100%;max-width:0;overflow:hidden}
+.kutablo td.ad .fi{display:flex;align-items:center;gap:8px;min-width:0}
+.kutablo td.ad b{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.kutablo td.ad svg.i{width:15px;height:15px;flex:none;color:var(--muted)}
+.kutablo td.drm{color:var(--muted)}
+.kutablo td.drm>span{display:inline-flex;align-items:center;gap:6px}
+.kutablo td.drm .spin{width:13px;height:13px;border-width:2px}
+.kutablo tr.ok td.drm{color:var(--ok)}
+.kutablo tr.uyari td.drm{color:var(--warn)}
+.kutablo tr.gri td{color:var(--muted)}
+.kutopseg{margin-bottom:12px}
