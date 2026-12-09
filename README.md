@@ -1,7 +1,7 @@
 # Evrak Masası
 
-Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretleme, sayfa düzenleme, birleştirme, bölme ve fiş fotoğraflarından PDF yapma aracı.
-“Vergide Yapay Zekâ” eğitim serisinin ikinci aracıdır (ilki: Mükellef Kasası).
+Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden** PDF görüntüleme, işaretleme, sayfa düzenleme, birleştirme, bölme ve fiş fotoğraflarından PDF yapma aracı.
+[YZ Atölye](https://www.youtube.com/@yzatolye) kanalındaki eğitim videolarının ikinci aracıdır (ilki: Mükellef Kasası).
 
 - **Tek tıkla yüklenir:** Chrome ya da Edge'den kendi simgesi ve penceresiyle bir uygulama gibi yüklenir. İsterseniz tek dosyalık sürümü (`Evrak-Masasi.html`) çift tıklayarak da açabilirsiniz.
 - **İnternet gerekmez:** Yüklendikten sonra internetsiz çalışır; gerekli her şey programın içindedir.
@@ -11,31 +11,31 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 
 **Bölüm 1:** Evrak Masası'nın neden tarayıcıda çalıştığını, Claude'a hangi istemlerle yaptırdığımızı, nasıl yüklendiğini ve klasör açma, arama, işaretleme, kaydetme ve Excel'e aktarmayı 4 dakikalık videoda gösteriyoruz.
 
-[![Vergide Yapay Zekâ – Evrak Masası #1: PDF dosyalarını internete yüklemeden inceleyin ve işaretleyin](docs/video1-kapak.png)](https://www.youtube.com/watch?v=FdwSnbLfboU)
+[![Evrak Masası #1: PDF dosyalarını internete yüklemeden inceleyin ve işaretleyin](docs/video1-kapak.png)](https://www.youtube.com/watch?v=FdwSnbLfboU)
 
 ▶️ **https://www.youtube.com/watch?v=FdwSnbLfboU**
 
 **Bölüm 2:** Sayfalar aracı. Taranmış bir PDF dosyasındaki boş sayfaları bulup silmeyi, ters ya da yan sayfaları tek tuşla döndürmeyi, sayfaları sürükleyerek sıralamayı ve Alan yakala ile sayfanın bir bölümünü resim olarak kopyalamayı gösteriyoruz. İlk bölümden sonra fark ettiğimiz üç aksaklık ve düzeltmeleri de bu bölümde.
 
-[![Vergide Yapay Zekâ – Evrak Masası #2: Taranmış PDF'te boş sayfaları silin, ters sayfaları düzeltin](docs/video2-kapak.png)](https://www.youtube.com/watch?v=nBZK0FAqd2w)
+[![Evrak Masası #2: Taranmış PDF'te boş sayfaları silin, ters sayfaları düzeltin](docs/video2-kapak.png)](https://www.youtube.com/watch?v=nBZK0FAqd2w)
 
 ▶️ **https://www.youtube.com/watch?v=nBZK0FAqd2w**
 
 **Bölüm 3:** Birleştir ve Fotoğraftan PDF. Beyanname, tahakkuk ve ödeme dekontunu tanıyıp doğru sırayla tek dosyada toplamayı, dosya adını vergi kimlik numarası ve dönemden önermeyi, yer imlerini ve fiş fotoğrafını kesip düzeltip PDF'e çevirmeyi gösteriyoruz. Son açılan dosyalar ve geçen sürümden düzelttiğimiz iki küçük şey de bu bölümde.
 
-[![Vergide Yapay Zekâ – Evrak Masası #3: Fiş fotoğrafından düzgün PDF, beyanname + tahakkuk + dekont tek dosyada](docs/video3-kapak.png)](https://www.youtube.com/watch?v=2kBGtz3_Qy0)
+[![Evrak Masası #3: Fiş fotoğrafından düzgün PDF, beyanname + tahakkuk + dekont tek dosyada](docs/video3-kapak.png)](https://www.youtube.com/watch?v=2kBGtz3_Qy0)
 
 ▶️ **https://www.youtube.com/watch?v=2kBGtz3_Qy0**
 
 **Bölüm 4:** Böl aracı. Büyük bir PDF dosyasını sayfa aralığıyla ayırmayı, toplu basılmış faturaları fatura fatura ayrı dosyalara bölmeyi, e-posta ve portal sınırına göre boyutla bölmeyi, her sayfayı ayrı kaydetmeyi, boş sayfalardan bölmeyi ve Sayfalar aracında seçili sayfaları ayrı PDF yapmayı gösteriyoruz. Parçalar tek ZIP olarak iner, asıl dosya değişmez.
 
-[![Vergide Yapay Zekâ – Evrak Masası #4: Büyük PDF'i saniyeler içinde bölün: aralık, fatura fatura, e-posta sınırına göre](docs/video4-kapak.png)](https://www.youtube.com/watch?v=HCKCJd6zwPE)
+[![Evrak Masası #4: Büyük PDF'i saniyeler içinde bölün: aralık, fatura fatura, e-posta sınırına göre](docs/video4-kapak.png)](https://www.youtube.com/watch?v=HCKCJd6zwPE)
 
 ▶️ **https://www.youtube.com/watch?v=HCKCJd6zwPE**
 
 **Bölüm 5:** Küçült aracı. Taranmış ve fotoğraflı PDF dosyalarını yazıyı okunur bırakarak küçültmeyi (uydurma taranmış faturalarda 29,6 MB → 1,5 MB), Hafif, Dengeli ve Güçlü seçeneklerinde sonucu kaydetmeden önce görmeyi, asıl ile küçültülmüş sayfayı perdeyle yan yana karşılaştırmayı, hedef boyutu ve sığmayan dosyayı Böl'e geçirmeyi, açık bütün dosyaları tek ZIP'te küçültmeyi ve Görüntüle'deki büyüteci gösteriyoruz. Denerken fark ettiğimiz kayıtta büyüme sorunu ve düzeltmesi de bu bölümde.
 
-[![Vergide Yapay Zekâ – Evrak Masası #5: Taranmış PDF'i 30 MB'tan 1,5 MB'a küçültün, yazı okunur kalsın](docs/video5-kapak.png)](https://www.youtube.com/watch?v=tZ6YTKb8UYQ)
+[![Evrak Masası #5: Taranmış PDF'i 30 MB'tan 1,5 MB'a küçültün, yazı okunur kalsın](docs/video5-kapak.png)](https://www.youtube.com/watch?v=tZ6YTKb8UYQ)
 
 ▶️ **https://www.youtube.com/watch?v=tZ6YTKb8UYQ**
 

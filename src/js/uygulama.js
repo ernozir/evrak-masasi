@@ -2,7 +2,7 @@
 // Uygulama kabuğu: başlık çubuğu, sekmeler, araç şeridi, Başlangıç ekranı, ayarlar, yardım,
 // komut paleti, kısayollar ve olay dağıtımı.
 
-const SURUM = 'v0.5';
+const SURUM = 'v0.5.1';
 const D = { arac: 'giris', tema: depo.al('tema', 'sistem'), palet: false };
 
 const ARAC_SERIDI = [
@@ -161,7 +161,7 @@ function yardim() {
         ['Y', 'Alan yakala: kopyala ya da PNG kaydet'], ['← →', 'Fotoğraftan PDF: önceki / sonraki fotoğraf'], ['Ctrl S', 'Birleştir: birleştir ve kaydet · Böl: böl ve kaydet · Küçült: küçült ve kaydet · Fotoğraftan PDF: PDF oluştur'], ['Delete', 'Seçili işareti sil'], ['Ctrl Z', 'Geri al'], ['Ctrl Y', 'Yinele'], ['Esc', 'Seçime dön'],
         ['PageUp PageDown', 'Önceki / sonraki sayfa'], ['Alt ← Alt →', 'Önceki / sonraki dosya'], ['Ctrl + Ctrl −', 'Yakınlaştır / uzaklaştır'], ['Ctrl 0', 'Sayfaya sığdır'], ['L', 'Büyüteç: imlecin altını 3 kat büyütür'],
       ].map(([k, a]) => satir(k, a)).join('')}</table>
-      <p class="hint">${SURUM} · “Vergide Yapay Zekâ” eğitim serisi için hazırlanmıştır. Açık kaynak bileşenler: pdf.js (Mozilla, Apache-2.0), pdf-lib (MIT). Fiş kenarı bulma ve düzeltme programın kendi kodudur; yapay zekâ servisi kullanılmaz.</p>`,
+      <p class="hint">${SURUM} · YZ Atölye (youtube.com/@yzatolye) eğitim videoları için hazırlanmıştır. Açık kaynak bileşenler: pdf.js (Mozilla, Apache-2.0), pdf-lib (MIT). Fiş kenarı bulma ve düzeltme programın kendi kodudur; yapay zekâ servisi kullanılmaz.</p>`,
     dugmeler: [{ yazi: 'Kapat', birincil: true, deger: true }],
   });
 }
