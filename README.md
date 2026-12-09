@@ -33,6 +33,12 @@ Muhasebe ofisleri için **internete yüklemeden** PDF görüntüleme, işaretlem
 
 ▶️ **https://www.youtube.com/watch?v=HCKCJd6zwPE**
 
+**Bölüm 5:** Küçült aracı. Taranmış ve fotoğraflı PDF dosyalarını yazıyı okunur bırakarak küçültmeyi (uydurma taranmış faturalarda 29,6 MB → 1,5 MB), Hafif, Dengeli ve Güçlü seçeneklerinde sonucu kaydetmeden önce görmeyi, asıl ile küçültülmüş sayfayı perdeyle yan yana karşılaştırmayı, hedef boyutu ve sığmayan dosyayı Böl'e geçirmeyi, açık bütün dosyaları tek ZIP'te küçültmeyi ve Görüntüle'deki büyüteci gösteriyoruz. Denerken fark ettiğimiz kayıtta büyüme sorunu ve düzeltmesi de bu bölümde.
+
+[![Vergide Yapay Zekâ – Evrak Masası #5: Taranmış PDF'i 30 MB'tan 1,5 MB'a küçültün, yazı okunur kalsın](docs/video5-kapak.png)](https://www.youtube.com/watch?v=tZ6YTKb8UYQ)
+
+▶️ **https://www.youtube.com/watch?v=tZ6YTKb8UYQ**
+
 ## Kurulum: uygulama olarak yükleyin (önerilen)
 
 1. Chrome ya da Edge ile **https://ernozir.github.io/evrak-masasi/** adresini açın.
@@ -201,6 +207,28 @@ Numaralandırma Bölüm 3'ten devam ediyor. Bu istemler de izleyiciye örnek ols
 > Muhasebe programından toplu basılmış faturalar tek PDF dosyası olarak geliyor. Belgelere göre bölme olsun: dosyada yer imi varsa onları kullansın, yoksa sayfaların yazısından yeni bir belgenin nerede başladığını bulsun. Faturaları fatura numarası ve müşteri adıyla adlandırsın, örneğin Fatura_ORN2026000201_Deneme_Gida.pdf. Bunlar öneri olsun; ben kesimleri ve adları değiştirebileyim. Sayfalar aracında seçtiğim sayfaları da ayrı bir PDF yapabileyim. Uydurma faturalarla dene; önceki özellikler bozulmasın.
 
 Bu istemlerde dikkat ettiğimiz şeyler: **işin sebebini anlatmak** (müşteriye yalnızca kendi belgesi, e-posta ve portal sınırı), **örnek vermek** (`1-3, 5, 8-10`, fatura adı), **kaydetmeden önce görmek istemek**, **son sözü kendimize bırakmak** (kesimler ve adlar öneri olsun) ve **güvenlik sınırını yazmak** (asıl dosya değişmesin, hiçbir şey internete gönderilmesin). Claude Böl aracını uydurma faturalarla (`test/ornek-bol`) denerken bir sorunu kendisi buldu ve düzeltti: başka bir parçadaki sayfaya giden bağlantı, o sayfayı da gizlice parçaya taşıyıp dosyayı şişiriyordu (örnekte parça 113 KB yerine 24 KB'a indi). Böl testinde (`test/bol.js`) 73 kontrol var.
+
+### Bölüm 5'te kullanılan istemler (v0.5)
+
+Numaralandırma Bölüm 4'ten devam ediyor. Bu istemler de izleyiciye örnek olsun diye sadeleştirildi; İstem 14 ve 15, programı kendi belgelerimizle denerken yazdığımız mesajlardan uyarlandı.
+
+**İstem 12: Küçült aracı**
+
+> Evrak Masası'na Küçült aracını ekleyelim. Taranmış belgeler ve telefon fotoğraflarından yapılan PDF dosyaları e-postaya ve portallara sığmıyor. Dosyadaki resimleri küçültsün ama yazı seçilebilir ve aranabilir kalsın; yer imleri ve notlar da yerinde dursun. Hafif, Dengeli ve Güçlü diye üç seçenek olsun; her birinde dosyanın kaç MB olacağını kaydetmeden önce görelim. Asıl ile küçültülmüş sayfayı yan yana karşılaştırıp küçük yazının okunduğundan emin olalım. Asıl dosya değişmesin, hiçbir şey internete gönderilmesin.
+
+**İstem 13: hedef boyut ve toplu küçültme**
+
+> Bazen sınır belli: "en çok 10 MB". Hedef boyutu seçince program en kaliteli uygun seçeneği bulsun; sığmazsa söylesin ve Böl aracına yönlendirsin. Açık bütün dosyaları tek seferde küçültüp tek ZIP olarak indirebilelim. Uydurma taranmış faturalarla dene, sonuçları ölçerek göster; önceki özellikler bozulmasın.
+
+**İstem 14: denerken fark ettiklerim**
+
+> Uzun, yazılı bir PDF dosyasını Küçült'te denedim: küçülmek yerine büyüdü. Bunun sebebini bul ve düzelt; dosya hiçbir seçenekte asılından büyük çıkmasın. Aynı sorun başka araçlarda da varsa onları da düzelt. Bir de sığmama uyarısı yüzlerce sayfa numarası sıralıyor; daha kısa ve kibar olsun. Uydurma benzer bir dosyayla testlere ekle.
+
+**İstem 15: büyüteç ve yakınlaştırma**
+
+> Görüntüle'ye de bir büyüteç ekleyelim: bir tuşla açılsın, imlecin altını büyütsün. Seçtiğim yazı ve işaretler mercekte de görünsün. Küçült'te ise büyüteç yerine sayfayı yakınlaştırabilelim; perde yakında da çalışsın.
+
+Bu istemlerde dikkat ettiğimiz şeyler: **derdi anlatmak** (e-posta ve portal sınırı), **neyin değişmeyeceğini söylemek** (yazı, yer imleri, notlar, asıl dosya), **görmeden kaydetmemek** (boyut önceden, perdeyle karşılaştırma), **ölçerek göstermesini istemek** (uydurma dosyalarla sayılar), **gördüğümüzü anlatmak** (İstem 14: ne yaptım, ne oldu, ne istiyorum) ve **güvenlik sınırını yazmak** (asıl dosya değişmesin, hiçbir şey internete gönderilmesin). Claude yazının neden kaybolmadığını da ölçerek gösterdi: sayfadaki yazı ile resim ayrı durur, program yalnızca resimleri sayfada çizildikleri boyuta göre küçültür; sayfayı komple resme çevirmek ise katalog örneğinde 500 harfin hepsini siliyor, dosyayı da Güçlü'den daha fazla küçültmüyordu. İstem 14'teki büyüme v0.4'ten kalmaydı: Sayfalar, Böl ve işaretli kayıt da aynı yolla kaydediyordu (uydurma 240 sayfalık örnekte v0.4 Sayfalar ile 950 KB → 1,82 MB); hepsi düzeldi, aynı dosya Küçült'te 676 KB'a iniyor. Küçült testinde (`test/kucult.js`) 87 kontrol var.
 
 ## Geliştirme
 
