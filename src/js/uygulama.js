@@ -2,7 +2,7 @@
 // Uygulama kabuğu: başlık çubuğu, sekmeler, araç şeridi, Başlangıç ekranı, ayarlar, yardım,
 // komut paleti, kısayollar ve olay dağıtımı.
 
-const SURUM = 'v0.5.1';
+const SURUM = 'v0.5.2';
 const D = { arac: 'giris', tema: depo.al('tema', 'sistem'), palet: false };
 
 const ARAC_SERIDI = [
@@ -24,7 +24,6 @@ function temaUygula() {
 }
 
 function cerceveCiz() {
-  $('#logo').innerHTML = ic('logo');
   const b = Belgeler.etkin;
   $('#tabs').innerHTML = `<button class="tab ${D.arac === 'giris' ? 'on' : ''}" data-sekmeye="giris">${ic('home')}<span>Başlangıç</span></button>` +
     (b ? `<button class="tab ${BELGE_ARACLARI.includes(D.arac) ? 'on' : ''}" data-sekmeye="belge" title="${esc(b.yol)}">${ic('file')}<span>${esc(b.ad)}</span>${b.degisti ? '<i class="dot" title="Kaydedilmemiş değişiklik"></i>' : ''}<i class="x" data-act="belgeKapat" title="Belgeyi kapat">${ic('x')}</i></button>` : '') +

@@ -1,19 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Evrak Masası simgesi: turkuaz-mavi zemin üzerinde onaylı belge -->
-  <defs>
-    <linearGradient id="z" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2dd4bf"/>
-      <stop offset="1" stop-color="#0ea5e9"/>
-    </linearGradient>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#000" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#z)"/>
-  <g fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M300 112H180a36 36 0 0 0-36 36v216a36 36 0 0 0 36 36h152a36 36 0 0 0 36-36V180z"/>
-    <path d="M300 112v68h68"/>
-    <path d="m206 290 34 34 70-70"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<filter id="golge" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".45"/></filter>
+<filter id="kgolge" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#020b18" flood-opacity=".55"/></filter>
+<filter id="rgolge" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#04131f" flood-opacity=".5"/></filter>
+<linearGradient id="zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#184570"/><stop offset=".55" stop-color="#0d2642"/><stop offset="1" stop-color="#081629"/></linearGradient>
+<radialGradient id="hale" cx="512" cy="560" r="440" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#14b8a6" stop-opacity=".55"/><stop offset=".55" stop-color="#14b8a6" stop-opacity=".12"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
+<linearGradient id="kagit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dbe6f2"/></linearGradient>
+<linearGradient id="kagit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bfdb"/><stop offset="1" stop-color="#7d97b8"/></linearGradient>
+<linearGradient id="kagit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8db3"/><stop offset="1" stop-color="#4c6a90"/></linearGradient>
+<linearGradient id="kivrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3f9"/><stop offset="1" stop-color="#b3c5db"/></linearGradient>
+<linearGradient id="turkuaz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+<clipPath id="kare"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+</defs><rect x="100" y="100" width="824" height="824" rx="185" fill="#081629" filter="url(#golge)"/><g clip-path="url(#kare)"><rect x="100" y="100" width="824" height="824" fill="url(#zemin)"/><rect x="100" y="100" width="824" height="824" fill="url(#hale)"/><rect x="101.5" y="101.5" width="821" height="821" rx="184" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="3"/></g><g filter="url(#kgolge)">
+<path d="M352 236H590L702 348V726a30 30 0 0 1-30 30H352a30 30 0 0 1-30-30V266a30 30 0 0 1 30-30Z" fill="url(#kagit3)" transform="rotate(-15 512 640)"/>
+<path d="M352 236H590L702 348V726a30 30 0 0 1-30 30H352a30 30 0 0 1-30-30V266a30 30 0 0 1 30-30Z" fill="url(#kagit2)" transform="rotate(-7 512 640)"/>
+<path d="M352 236H590L702 348V726a30 30 0 0 1-30 30H352a30 30 0 0 1-30-30V266a30 30 0 0 1 30-30Z" fill="url(#kagit)"/>
+<path d="M590 236V322a26 26 0 0 0 26 26H702Z" fill="url(#kivrim)" filter="url(#rgolge)"/>
+</g>
+<path d="M378 318H500" stroke="#0d9488" stroke-width="24" stroke-linecap="round"/><path d="M378 400H640" stroke="#c4d2e3" stroke-width="20" stroke-linecap="round"/><path d="M378 452H610" stroke="#c4d2e3" stroke-width="20" stroke-linecap="round"/><path d="M378 504H640" stroke="#c4d2e3" stroke-width="20" stroke-linecap="round"/><path d="M378 556H560" stroke="#c4d2e3" stroke-width="20" stroke-linecap="round"/>
+<circle cx="672" cy="706" r="112" fill="url(#turkuaz)" filter="url(#kgolge)"/>
+<circle cx="672" cy="706" r="112" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6"/>
+<path d="m618 708 38 38 72-74" fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></svg>

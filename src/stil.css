@@ -35,8 +35,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* ---------- Başlık çubuğu ---------- */
 .titlebar{display:flex;align-items:stretch;background:var(--shell);color:var(--shell-ink);border-bottom:1px solid var(--shell-line);user-select:none}
 .brand{display:flex;align-items:center;gap:10px;padding:0 16px 0 14px;width:236px;flex:none}
-.logo{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#2dd4bf,#0ea5e9);color:#fff;box-shadow:0 4px 12px rgba(20,184,166,.35)}
-.logo svg.i{width:17px;height:17px;stroke-width:2}
+.logo{width:28px;height:28px;border-radius:6px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 4px 12px rgba(20,184,166,.28)}
+.logo img{display:block;width:100%;height:100%}
 .brand b{font-size:14px;letter-spacing:-.1px;color:#fff}
 .brand small{display:block;font-size:10.5px;color:var(--shell-muted);margin-top:-2px}
 .tabs{display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;padding-top:7px}

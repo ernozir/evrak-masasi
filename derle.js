@@ -37,9 +37,10 @@ html = html.replace('<!--STIL-->', () => `<style>\n${stil}\n</style>`)
   .replace('<!--KUTUPHANE-->', () => kutuphane)
   .replace('<!--BETIK-->', () => betik);
 
-// Sekme simgesi: SVG dosyanın içine gömülür
-const ikonSvg = oku('src/pwa/ikon.svg').replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim();
-const simge = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(ikonSvg)}">`;
+// Logo (araclar/logo.js): küçük boy sürümü hem sekme simgesi hem başlıktaki logo olarak dosyanın içine gömülür
+const logoAdres = 'data:image/svg+xml,' + encodeURIComponent(oku('src/pwa/ikon-kucuk.svg').replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim());
+const simge = `<link rel="icon" type="image/svg+xml" href="${logoAdres}">`;
+html = html.replace('<!--LOGO-->', () => `<img src="${logoAdres}" alt="">`);
 
 // 1) Tek dosya: indirilip çift tıklanarak açılır
 fs.mkdirSync(path.join(kok, 'dist'), { recursive: true });
