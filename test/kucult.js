@@ -92,7 +92,7 @@ const FIKSTUR = ['Taranmis_Faturalar_Kasim.pdf', 'Telefon_Fisleri.pdf', 'Katalog
 
   // ---- 1) Yeri ----
   console.log('1) Yeri');
-  kontrol('Başlangıç: Küçült kartı, YENİ rozeti, 7 kart', await p.isVisible('.task[data-act="kucultAc"]') && (await metin('.task[data-act="kucultAc"]')).includes('YENİ') && (await p.$$('.task')).length === 7);
+  kontrol('Başlangıç: Küçült kartı, 8 kart (v0.6: YENİ rozeti Ofis Dokunuşları\'da)', await p.isVisible('.task[data-act="kucultAc"]') && !(await metin('.task[data-act="kucultAc"]')).includes('YENİ') && (await p.$$('.task')).length === 8);
   kontrol('Başlangıç kartının açıklaması e-postadan söz ediyor', /e-postaya/.test(await metin('.task[data-act="kucultAc"]')));
   await ekran('40_baslangic_v05');
   kontrol('Sol şeritte Küçült, Böl\'ün altında', await p.evaluate(() => { const r = [...document.querySelectorAll('#rail .rbtn')].map((x) => x.dataset.aracGit); return r.indexOf('kucult') === r.indexOf('bol') + 1; }));
@@ -402,7 +402,7 @@ const FIKSTUR = ['Taranmis_Faturalar_Kasim.pdf', 'Telefon_Fisleri.pdf', 'Katalog
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.click('.rbtn[data-arac-git="giris"]').catch(() => p.evaluate(() => { D.arac = 'giris'; Uygulama.ciz(); }));
   await bekle(300);
-  await ekran('48_baslangic_7_kart');
+  await ekran('48_baslangic_8_kart');
 
   // ---- 11) Asıl dosyalar, pypdf, konsol ----
   console.log('11) Son denetim');

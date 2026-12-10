@@ -2,7 +2,7 @@
 
 # Evrak Masası
 
-Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden** PDF görüntüleme, işaretleme, sayfa düzenleme, birleştirme, bölme ve fiş fotoğraflarından PDF yapma aracı.
+Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden** PDF görüntüleme, işaretleme, sayfa düzenleme, birleştirme, bölme, küçültme, kaşe ve imza ekleme ve fiş fotoğraflarından PDF yapma aracı.
 [YZ Atölye](https://www.youtube.com/@yzatolye) kanalındaki eğitim videolarının ikinci aracıdır (ilki: Mükellef Kasası).
 
 - **Tek tıkla yüklenir:** Chrome ya da Edge'den kendi simgesi ve penceresiyle bir uygulama gibi yüklenir. İsterseniz tek dosyalık sürümü (`Evrak-Masasi.html`) çift tıklayarak da açabilirsiniz.
@@ -41,6 +41,12 @@ Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden**
 
 ▶️ **https://www.youtube.com/watch?v=tZ6YTKb8UYQ**
 
+**Bölüm 6:** Ofis Dokunuşları. Yazıcıya gitmeden PDF dosyasına kaşe, "Aslı gibidir" gibi yazı kaşeleri, imza, paraf ve mühür basmayı, sayfa numarası ve filigran eklemeyi ve bunların hepsini bir hazır sete kaydedip sonraki dosyada tek tıkla uygulamayı gösteriyoruz. Uydurma 40 sayfalık dosyada her sayfaya paraf, son sayfaya kaşe, imza ve mühür. Asıl dosya değişmez, dosyalar bilgisayardan çıkmaz.
+
+[![Evrak Masası #6: PDF'e kaşe ve imza ekleme, internete yüklemeden](docs/video6-kapak.png)](https://www.youtube.com/watch?v=GDFdErhFO6c)
+
+▶️ **https://www.youtube.com/watch?v=GDFdErhFO6c**
+
 ## Kurulum: uygulama olarak yükleyin (önerilen)
 
 1. Chrome ya da Edge ile **https://ernozir.github.io/evrak-masasi/** adresini açın.
@@ -61,9 +67,10 @@ Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden**
 3. Sayfaları silmek, döndürmek ya da sıralamak için soldaki **Sayfalar** aracına geçin.
 4. Büyük bir PDF dosyasını ayrı dosyalara ayırmak için **Böl** aracına geçin (aralıkla, her N sayfada, belgelere göre, boyut sınırıyla ya da boş sayfalardan).
 5. Taranmış ya da fotoğraflı bir PDF e-postaya sığmıyorsa **Küçült** aracına geçin: seviyeyi seçin, asıl ile küçültülmüş sayfayı karşılaştırın, kaydedin.
-6. Birden çok PDF dosyasını tek dosyada toplamak için **Birleştir**, fiş ve dekont fotoğraflarından PDF yapmak için **Fotoğraftan PDF** aracını açın. Yalnız fotoğraf bırakırsanız Fotoğraftan PDF, PDF ile fotoğrafı karışık bırakırsanız Birleştir kendiliğinden açılır.
+6. Kaşe, imza, paraf, mühür, sayfa numarası ya da filigran basmak için **Ofis Dokunuşları** aracına geçin. Ayarları bir kez yapıp hazır set olarak kaydedin; sonraki dosyada set tek tıkla uygulanır.
+7. Birden çok PDF dosyasını tek dosyada toplamak için **Birleştir**, fiş ve dekont fotoğraflarından PDF yapmak için **Fotoğraftan PDF** aracını açın. Yalnız fotoğraf bırakırsanız Fotoğraftan PDF, PDF ile fotoğrafı karışık bırakırsanız Birleştir kendiliğinden açılır.
 
-### Neler var? (sürüm 0.5)
+### Neler var? (sürüm 0.6)
 
 | Özellik | Açıklama |
 |---|---|
@@ -87,9 +94,19 @@ Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden**
 | **Toplu küçültme** (0.5) | Açık bütün dosyaları aynı seviyede (ya da hedef boyutla, her dosya için ayrı) küçültür ve tek ZIP olarak indirir; tabloda her dosyanın önce/sonra boyutu görünür. Küçülmeyen dosya ZIP'e asıl hâliyle girer, şifreli dosya atlanır. |
 | **Görüntüle büyüteci** (0.5) | **Büyüteç** düğmesi ya da **L**: imlecin altını 3 kat büyütür; fişteki küçük rakama sayfayı büyütmeden bakılır. Seçilen yazı, işaretler ve arama sonuçları mercekte de görünür. Seç aracıyla çalışır; başka bir araç ya da **Esc** kapatır. |
 | Böl ve Görüntüle bağlantıları (0.5) | Böl'de tek sayfası sınırdan büyük dosya uyarısında **Küçült** düğmesi; Görüntüle'de 10 MB'tan büyük dosyanın durum çubuğunda **Küçült** bağlantısı. |
+| **Ofis Dokunuşları** (0.6) | Yazdırıp kaşeleyip yeniden taramadan PDF dosyasına kaşe, imza ve diğer ofis dokunuşlarını basar. Panel iki bölümlüdür: **Kaşe ve imza** (seçtiğiniz sayfalara) ile **Sayfa numarası ve filigran** (her sayfaya). Önizlemede her öğe ayrı sürüklenir, köşesinden büyütülür ve döndürülür; en yakın köşeye bağlanır, panelde mm olarak yazar. Kaydedilen dosya `{AD}_kaseli.pdf`, yeni sekmede açılır. Asıl dosya değişmez. Uydurma 40 sayfalık dosyaya bütün dokunuşlar yaklaşık 0,1 saniyede basılır. |
+| Kaşe tasarla (0.6) | Mali müşavir, avukat, şirket ya da boş şablondan kişi / unvan kaşesi: ad soyad, unvan, adres, vergi dairesi ve numara satırları, her satırın boyutu ve kalınlığı ayrı; isteğe bağlı logo (kaşe rengine boyanır). Gerçek kaşeler gibi çerçevesizdir (isteyen açar). Sağda canlı önizleme ve gerçek ölçü (ör. "62 × 37,6 mm"); kaşe gerçek ölçüsünde basılır. Mavi, kırmızı ya da siyah. |
+| Yazı kaşeleri (0.6) | Hazır: GÖRÜLDÜ, ASLI GİBİDİR, ONAYLANDI, KONTROL EDİLDİ, TAHSİL EDİLDİ (Aslı gibidir ve Tahsil edildi'de bugünün tarihi). İnce çizgili, basık kutu; kendi yazınızı da ekleyebilirsiniz. Kişi kaşesinden ayrı bir öğedir, kendi yeri, rengi ve boyu vardır. |
+| İmza, paraf ve mühür (0.6) | Üç ayrı bölüm ve ayrı liste. İmza ve paraf fareyle (ya da dokunmatik ekranda) çizilir veya beyaz kâğıda atılmış imzanın fotoğrafından alınır: kâğıt saydam yapılır, imza kendiliğinden kırpılır. Mühür, beyaz kâğıda basılmış mührün fotoğrafından. Varsayılan: imza ve mühür son sayfaya, paraf her sayfaya. Eklenen imza bir görseldir, e-imza yerine geçmez; panelde bu not hep görünür. |
+| Sayfa seçimi (0.6) | Kaşe, yazı kaşesi, imza, paraf ve mühürün her birinin kendi seçimi: **Hepsi / İlk / Son / Aralık** (`1, 3, 5` ya da `2-4`). |
+| Sayfa numarası ve filigran (0.6) | Numara biçimleri `1`, `1 / 40`, `Sayfa 1 / 40`, `- 1 -` ya da serbest kalıp (`EK-3 / {n}`); altı yer, kenar boşluğu, başlangıç numarası, ilk sayfayı atlama. Filigran: TASLAK, KOPYA, ÖRNEK, GİZLİ ya da serbest yazı, isteğe bağlı tarih; çapraz, yatay ya da döşeme; saydamlık ayarlı. |
+| Hazır setler (0.6) | Bütün ayarlar (kaşe, yazı kaşesi, imza, paraf, mühür, yerleri, renkleri, sayfa seçimleri, numara, filigran) bir adla kaydedilir ve tek tıkla uygulanır. Ayarlar setten ayrılınca neyin farklı olduğu yazar, **Güncelle** ile set yeni ayarlara güncellenir. |
+| Kaşe kitaplığı (0.6) | Kaşeler, imzalar, setler ve ayarlar yalnızca bu bilgisayarda, tarayıcının deposunda saklanır. **Dışa ver** (`.evrakkase` dosyası) ile başka bilgisayara taşınır ya da yedeklenir, **İçe al** ile geri yüklenir; **Temizle** her şeyi siler (ortak kullanılan bilgisayar için). |
 | **Son çalışılan dosyalar** (0.3) | Başlangıç ekranında son açılan dosya ve klasörler. **Varsayılan kapalıdır**, Ayarlar'dan açılır. Yalnızca dosya adı ve erişim izni bu bilgisayarda, tarayıcının deposunda tutulur; dosyanın içeriği saklanmaz. Açarken tarayıcı bir kez izin sorar. |
 
 Döndürme sayfayı yeniden çizmez, yalnızca yönünü değiştirir: yazı seçilebilir kalır, kalite düşmez. Silinen sayfaların verisi dosyadan da atılır.
+
+Ofis Dokunuşları'nda basılan kaşe, numara ve filigran yazıları PDF'te gerçek yazıdır: seçilip aranabilir, Türkçe harfler doğru çıkar (programın içine gömülü DejaVu Sans yazı tipiyle). Yan, ters ya da farklı boyutlu sayfalarda da kaşe aynı köşede düz durur; yer imleri korunur.
 
 #### 0.5.2: yeni logo
 
@@ -114,7 +131,7 @@ Evrak Masası'nın simgesi yenilendi: lacivert zemin üzerinde evrak yığını 
 - Çift tıklanarak açılan tek dosyalık sürümde klasörü pencereye sürükleyince "Dosya seçilmedi" uyarısı çıkmıyor.
 - Yan ya da ters gelen (döndürülmüş) sayfalarda yazı seçilip işaretlenebiliyor.
 
-Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar, **L** büyüteci açar. Sayfalar aracında **R** sağa, **Shift + R** sola döndürür, **Delete** siler, **Ctrl/Cmd + Z** geri alır. **E** seçili sayfaları ayrı PDF yapar. Böl'de seçili sayfada **K** o sayfadan önce keser (ya da kesimi kaldırır), **Esc** makasla yapılan değişiklikleri sıfırlar, **Ctrl/Cmd + S** böler ve kaydeder. Küçült'te **1 / 2 / 3** seviyeyi seçer, **← / →** perdeyi kaydırır, **Ctrl/Cmd + / −** yakınlaştırır (**Ctrl/Cmd + 0** sığdırır), **PageUp / PageDown** sayfa değiştirir, **Ctrl/Cmd + S** küçültür ve kaydeder. Fotoğraftan PDF'te **R** döndürür, **Delete** çıkarır, **← / →** fotoğraflar arasında geçer. Tüm kısayollar için programda **F1**.
+Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar, **L** büyüteci açar. Sayfalar aracında **R** sağa, **Shift + R** sola döndürür, **Delete** siler, **Ctrl/Cmd + Z** geri alır. **E** seçili sayfaları ayrı PDF yapar. Böl'de seçili sayfada **K** o sayfadan önce keser (ya da kesimi kaldırır), **Esc** makasla yapılan değişiklikleri sıfırlar, **Ctrl/Cmd + S** böler ve kaydeder. Küçült'te **1 / 2 / 3** seviyeyi seçer, **← / →** perdeyi kaydırır, **Ctrl/Cmd + / −** yakınlaştırır (**Ctrl/Cmd + 0** sığdırır), **PageUp / PageDown** sayfa değiştirir, **Ctrl/Cmd + S** küçültür ve kaydeder. Ofis Dokunuşları'nda seçili öğeyi **ok tuşları** 1 mm, **Shift** ile 5 mm kaydırır; **PageUp / PageDown** sayfa değiştirir, **Ctrl/Cmd + Z / Y** geri alır ve yineler, **Ctrl/Cmd + S** uygular ve kaydeder. Fotoğraftan PDF'te **R** döndürür, **Delete** çıkarır, **← / →** fotoğraflar arasında geçer. Tüm kısayollar için programda **F1**.
 
 ### Bilinen sınırlar
 
@@ -139,6 +156,11 @@ Yazıyı seçip **H** tuşuna basmak onu hemen vurgular; **Y** alan yakalar, **L
 - Küçültülen resimler JPEG olarak yeniden yazılır, yani kayıplıdır. Küçük yazıyı yakınlaştırıp perdeyle kontrol edin; okunmuyorsa bir üst seviyeyi seçin. Asıl dosya değişmez.
 - Şifreli PDF küçültülemez; e-imzalı bir dosya küçültülünce imzası geçersiz olur (program uyarır).
 - Çok büyük dosyalarda (yüzlerce MB) küçültme bilgisayarın belleğini zorlayabilir; böyle dosyayı önce Böl ile parçalayın.
+- Ofis Dokunuşları'nda eklenen imza, paraf ve mühür birer görseldir; e-imza ya da e-mühür yerine geçmez. e-İmzalı bir dosyaya dokunuş basılınca imzası geçersiz olur (program uyarır). Şifreli PDF'e dokunuş basılamaz.
+- İmza ve mühür fotoğrafında elle kırpma yok; kırpma kendiliğinden yapılır. Fotoğrafta imzadan başka koyu bir şey (kâğıt kenarı, gölge, yazı) varsa o da içeride kalabilir: imzayı boş beyaz kâğıtta, gölgesiz çekin.
+- Kaşe yazılarında yalnızca Türkçe ve Latin harfleri ile sık kullanılan işaretler (₺, €, №, ✓) vardır; başka alfabelerdeki harfler basılmaz.
+- Döndürme tutamağı 0°'ye ve 90°'nin katlarına 3° içinde oturur; küçük bir açı (ör. −2°) için paneldeki **Açı** alanını kullanın.
+- Kaşe basılıyken yazı kaşesi sonradan açılırsa kaşenin üstüne binebilir; yazı kaşesini sürükleyip yerini değiştirin.
 - Mac'in yerleşik **unzip** komutu Türkçe harfli adları bozabildiği için ZIP içindeki adlar İngilizce harflere çevrilir (`Kasım` → `Kasim`).
 - Chrome ve Edge'de denenmiştir. Safari ve Firefox'ta denenmedi.
 
@@ -236,6 +258,20 @@ Numaralandırma Bölüm 4'ten devam ediyor. Bu istemler de izleyiciye örnek ols
 
 Bu istemlerde dikkat ettiğimiz şeyler: **derdi anlatmak** (e-posta ve portal sınırı), **neyin değişmeyeceğini söylemek** (yazı, yer imleri, notlar, asıl dosya), **görmeden kaydetmemek** (boyut önceden, perdeyle karşılaştırma), **ölçerek göstermesini istemek** (uydurma dosyalarla sayılar), **gördüğümüzü anlatmak** (İstem 14: ne yaptım, ne oldu, ne istiyorum) ve **güvenlik sınırını yazmak** (asıl dosya değişmesin, hiçbir şey internete gönderilmesin). Claude yazının neden kaybolmadığını da ölçerek gösterdi: sayfadaki yazı ile resim ayrı durur, program yalnızca resimleri sayfada çizildikleri boyuta göre küçültür; sayfayı komple resme çevirmek ise katalog örneğinde 500 harfin hepsini siliyor, dosyayı da Güçlü'den daha fazla küçültmüyordu. İstem 14'teki büyüme v0.4'ten kalmaydı: Sayfalar, Böl ve işaretli kayıt da aynı yolla kaydediyordu (uydurma 240 sayfalık örnekte v0.4 Sayfalar ile 950 KB → 1,82 MB); hepsi düzeldi, aynı dosya Küçült'te 676 KB'a iniyor. Küçült testinde (`test/kucult.js`) 87 kontrol var.
 
+### Bölüm 6'da kullanılan istemler (v0.6)
+
+Numaralandırma Bölüm 5'ten devam ediyor. Bu istemler de izleyiciye örnek olsun diye sadeleştirildi.
+
+**İstem 16: kaşe, imza ve mühür**
+
+> Yazıcıya gitmeden PDF dosyasına kaşe, imza ve mühür basan bir araç istiyorum. Ofiste belgelerin her sayfasına paraf, son sayfaya kaşe ve imza atmak için yazdırıp kaşeliyor, imzalıyor, sonra hepsini yeniden tarıyoruz. Program kendi kaşemi tasarlamamı sağlasın: ad soyad, unvan, adres, vergi dairesi ve numara satırları, isteğe bağlı logo; mavi, kırmızı ya da siyah. Gerçek kaşelerdeki gibi etrafında çizgi olmasın. Görüldü, Aslı gibidir, Onaylandı, Kontrol edildi, Tahsil edildi gibi hazır yazı kaşeleri de olsun; bunlar ince çizgili, basık bir kutu içinde. Kaşe gerçek ölçüsünde basılsın ve program onu hatırlasın. İmzamı ve parafımı fotoğraftan ya da çizerek, mührümü fotoğraftan bir kez ekleyeyim. Asıl dosya değişmesin; kaşe, imza ve dosyalar hiçbir yere gönderilmesin, bilgisayardan çıkmasın.
+
+**İstem 17: sayfa numarası, filigran ve tek tık**
+
+> Aynı araca sayfa numarası ve filigran da ekleyelim. Ayarları bir kez yapayım, adıyla kaydedeyim; sonraki dosyada tek tıkla bütün sayfalara basılsın. Yan ve farklı boyutlu sayfalarda da kaşe aynı köşede düz dursun. Yeni dosya olarak kaydedelim, Türkçe harfler doğru çıksın. Uydurma bir kaşe ve imzayla, uydurma 40 sayfalık bir dosyada dene; kaydedilen PDF'i yeniden açıp her sayfayı ölçerek göster. Önceki özellikler bozulmasın.
+
+Bu istemlerde dikkat ettiğimiz şeyler: **derdi anlatmak** (yazdır, kaşele, imzala, yeniden tara), **gerçek hayattaki görünüşü tarif etmek** (kişi kaşesi çerçevesiz, yazı kaşesi ince çizgili basık kutu, gerçek ölçü), **bir kez hazırlayıp tekrar kullanmak** (program hatırlasın, set tek tık), **ölçerek göstermesini istemek** (kaydedilen dosyayı yeniden açıp her sayfayı ölçmek) ve **güvenlik sınırını yazmak** (asıl dosya değişmesin, hiçbir şey bilgisayardan çıkmasın). Claude denerken PDF'in yerleşik yazı tipinin "İ", "ş" ve "ğ" harflerini yazamadığını kendisi buldu; programa Türkçe harfleri olan küçültülmüş bir yazı tipi (DejaVu Sans, yaklaşık 30 KB) gömdü. Programı kendi kaşemiz ve imzamızla denerken yazdığımız mesajlarla araç değişti: kaşe, yazı kaşesi, imza, paraf ve mühür ayrı öğeler oldu, her birinin kendi sayfa seçimi ve döndürmesi geldi, setler güncellenebilir oldu ve aracın adı "Ofis Dokunuşları" oldu (sayfa numarası ve filigran "Kaşe ve İmza" adının arkasında kalıyordu). Ofis Dokunuşları testinde (`test/dokunus.js`) 159 kontrol var: kaydedilen PDF yeniden açılır, Türkçe yazılar geri okunur, kaşenin köşeye uzaklığı 8 farklı sayfa türünde (yan, döndürülmüş, A5, Letter, kırpılmış) mürekkepten mm olarak ölçülür.
+
 ## Geliştirme
 
 ```bash
@@ -251,12 +287,15 @@ node derle.js        # src/ + lib/ → dist/Evrak-Masasi.html (tek dosya) ve doc
 
 - `src/` kaynak dosyalar (ayrı ayrı okunabilsin diye), `lib/` kütüphaneler, `derle.js` hepsini tek dosyada birleştirir.
 - Program çift tıklanarak (`file://`) açıldığı için pdf.js özel bir yolla yüklenir; ayrıntı `src/js/motor.js` başında.
-- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576); `test/tarama.js` uydurma çift taraflı tarama belgesini (`Tarama_Cift_Tarafli.pdf`: boş arka yüzler, ters ve yan sayfalar) üretir. `test/fotograf.js` uydurma fiş ve dekont fotoğraflarını (`test/ornek-foto`; farklı zeminler, eğik çekim, parlama, buruşuk kâğıt, HEIC) üretir; `test/ek_ornekler.py` şifreli ve e-imzalı örnekleri (`test/ornek-ek`). `test/e2e.js` programı uçtan uca dener, `test/sayfalar.js` Sayfalar aracını, alan yakalamayı ve 0.2 düzeltmelerini, `test/birlestir.js` Birleştir, Beyanname paketi, Fotoğraftan PDF (kenar bulma hatası, Belge görünümü, yerleşim) ve son açılanları, `test/bolfikstur.js` Böl için uydurma 40 sayfalık dosyayı (`test/ornek-bol`), `test/bol.js` Böl aracını ve Ayrı PDF yap'ı, `test/kucultfikstur.js` Küçült için uydurma büyük dosyaları (`test/ornek-kucult`: 300 dpi taranmış faturalar, 12 MP telefon fotoğrafları, resimli katalog, kayıpsız tarama, dokunulmaması gereken resimler; büyük oldukları için depoya girmez, `test/kucult.js` yoksa kendisi üretir), `test/kucult.js` Küçült aracını, toplu küçültmeyi ve Böl/Görüntüle bağlantılarını, `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
+- `test/fikstur.js` uydurma belgeler üretir (Örnek Tekstil, VKN 4820193576); `test/tarama.js` uydurma çift taraflı tarama belgesini (`Tarama_Cift_Tarafli.pdf`: boş arka yüzler, ters ve yan sayfalar) üretir. `test/fotograf.js` uydurma fiş ve dekont fotoğraflarını (`test/ornek-foto`; farklı zeminler, eğik çekim, parlama, buruşuk kâğıt, HEIC) üretir; `test/ek_ornekler.py` şifreli ve e-imzalı örnekleri (`test/ornek-ek`). `test/e2e.js` programı uçtan uca dener, `test/sayfalar.js` Sayfalar aracını, alan yakalamayı ve 0.2 düzeltmelerini, `test/birlestir.js` Birleştir, Beyanname paketi, Fotoğraftan PDF (kenar bulma hatası, Belge görünümü, yerleşim) ve son açılanları, `test/bolfikstur.js` Böl için uydurma 40 sayfalık dosyayı (`test/ornek-bol`), `test/bol.js` Böl aracını ve Ayrı PDF yap'ı, `test/kucultfikstur.js` Küçült için uydurma büyük dosyaları (`test/ornek-kucult`: 300 dpi taranmış faturalar, 12 MP telefon fotoğrafları, resimli katalog, kayıpsız tarama, dokunulmaması gereken resimler; büyük oldukları için depoya girmez, `test/kucult.js` yoksa kendisi üretir), `test/kucult.js` Küçült aracını, toplu küçültmeyi ve Böl/Görüntüle bağlantılarını, `test/dokunusfikstur.js` Ofis Dokunuşları için uydurma dosyaları (`test/ornek-dokunus`: 8 farklı sayfa türü ve uydurma imza fotoğrafı; `test/dokunus.js` yoksa kendisi üretir), `test/dokunus.js` Ofis Dokunuşları'nı (kaşe, yazı kaşesi, imza, paraf, mühür, numara, filigran, setler, kitaplık; kaydedilen PDF'te ölçüm), `test/pwa.js` yüklenebilirliği ve çevrimdışı açılmayı dener.
+- `araclar/yazitipi_kucult.sh` DejaVu Sans'ı Türkçe ve Latin harflerine küçültür (`lib/DejaVuSans-TR.ttf`, `lib/DejaVuSans-Bold-TR.ttf`; pdf-lib'in yerleşik Helvetica'sı Türkçe harfleri yazamaz).
 
 ## Lisanslar
 
 - [pdf.js](https://github.com/mozilla/pdf.js) 4.10.38 — Apache-2.0 (`lib/LICENSE-pdfjs.txt`)
 - [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1 — MIT (`lib/LICENSE-pdf-lib.md`)
+- [fontkit](https://github.com/foliojs/fontkit) (@pdf-lib/fontkit 1.1.1) — MIT (`lib/LICENSE-fontkit.md`)
+- [DejaVu Sans](https://dejavu-fonts.github.io/) 2.37, Türkçe alt küme — Bitstream Vera / DejaVu lisansı (`lib/DejaVu-LICENSE.txt`)
 - `zipwrite.js`, `xlsxwrite.js` Mükellef Kasası'ndan alınmıştır.
 
 ## Sorumluluk

@@ -10,16 +10,7 @@ const EN_FAZLA = { dosya: 10, klasor: 3 };
 let liste = [];            // bellekteki kopya (Başlangıç'ı beklemeden çizmek için)
 const acik = () => depo.al('sonAcilan', false) && 'indexedDB' in window;
 
-let dbSoz = null;
-function db() {
-  dbSoz ??= new Promise((coz, red) => {
-    const r = indexedDB.open('evrak-masasi', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('son', { keyPath: 'anahtar' });
-    r.onsuccess = () => coz(r.result);
-    r.onerror = () => red(r.error);
-  });
-  return dbSoz;
-}
+const db = () => evrakDB(); // ortak veritabanı (yardimci.js)
 async function islem(mod, fn) {
   const d = await db();
   return new Promise((coz, red) => {

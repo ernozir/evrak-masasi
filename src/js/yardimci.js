@@ -25,6 +25,24 @@ const depo = {
   yaz(k, v) { try { localStorage.setItem('evrak.' + k, JSON.stringify(v)); } catch { /* özel pencere vb. */ } },
 };
 
+// Tarayıcının veritabanı (IndexedDB, "evrak-masasi"): son açılanlar ("son") ve kaşe kitaplığı ("kitaplik").
+// Yalnızca bu bilgisayarda, bu tarayıcıda durur; hiçbir yere gönderilmez. Sürüm 2: "kitaplik" deposu eklendi (v0.6).
+let evrakDbSoz = null;
+function evrakDB() {
+  evrakDbSoz ??= new Promise((coz, red) => {
+    const r = indexedDB.open('evrak-masasi', 2);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('son')) d.createObjectStore('son', { keyPath: 'anahtar' });
+      if (!d.objectStoreNames.contains('kitaplik')) d.createObjectStore('kitaplik', { keyPath: 'id' });
+    };
+    r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); evrakDbSoz = null; }; coz(d); };
+    r.onerror = () => { evrakDbSoz = null; red(r.error); };
+    r.onblocked = () => console.warn('Veritabanı başka bir sekmede açık; o sekme kapanınca güncellenir.');
+  });
+  return evrakDbSoz;
+}
+
 let bildirimZamani;
 function bildirim(mesaj, { tur = 'ok', geriAl = null } = {}) {
   const t = $('#toast');
@@ -48,6 +66,7 @@ const KAYIT_TURLERI = {
   xlsx: { description: 'Excel çalışma kitabı', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } },
   png: { description: 'PNG resmi', accept: { 'image/png': ['.png'] } },
   zip: { description: 'ZIP arşivi', accept: { 'application/zip': ['.zip'] } },
+  evrakkase: { description: 'Evrak Masası kaşe kitaplığı', accept: { 'application/json': ['.evrakkase'] } },
 };
 // Tarayıcı izin veriyorsa "Farklı kaydet" penceresi açılır (yer ve ad seçilir); yoksa İndirilenler'e iner.
 // Vazgeçilirse null döner.

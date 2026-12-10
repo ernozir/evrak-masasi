@@ -9,8 +9,8 @@ const path = require('path');
 const kok = __dirname;
 const oku = (p) => fs.readFileSync(path.join(kok, p), 'utf8');
 
-const BETIKLER = ['ikon.js', 'yardimci.js', 'zipwrite.js', 'xlsxwrite.js', 'motor.js', 'yazikatmani.js', 'belgeler.js', 'isaret.js', 'goruntule.js', 'sayfalar.js', 'yakala.js', 'kenar.js', 'sonacilan.js', 'birlestir.js', 'bol.js', 'kucult.js', 'fotograf.js', 'kurulum.js', 'uygulama.js'];
-const STILLER = ['stil.css', 'metin-katmani.css', 'ek.css', 'sayfalar.css', 'birlestir.css', 'bol.css', 'kucult.css'];
+const BETIKLER = ['ikon.js', 'yardimci.js', 'zipwrite.js', 'xlsxwrite.js', 'motor.js', 'yazikatmani.js', 'belgeler.js', 'isaret.js', 'goruntule.js', 'sayfalar.js', 'yakala.js', 'kenar.js', 'sonacilan.js', 'birlestir.js', 'bol.js', 'kucult.js', 'fotograf.js', 'kase.js', 'kurulum.js', 'uygulama.js'];
+const STILLER = ['stil.css', 'metin-katmani.css', 'ek.css', 'sayfalar.css', 'birlestir.css', 'bol.css', 'kucult.css', 'kase.css'];
 
 // </script> dizisi HTML'i erken kapatmasın
 const guvenliBetik = (s) => s.replace(/<\/script/gi, '<\\/script');
@@ -22,12 +22,18 @@ const isciHam = oku('lib/pdf.worker.min.mjs');
 const isci = isciHam.replace(/export\s*\{[^}]*\};?\s*$/, '');
 if (isci === isciHam) throw new Error('pdf.worker içinde beklenen export satırı bulunamadı');
 const pdfLib = oku('lib/pdf-lib.min.js');
+const fontkit = oku('lib/fontkit.umd.min.js');
+// Ofis Dokunuşları: Türkçe harfli yazılar için DejaVu Sans (küçültülmüş, araclar/yazitipi_kucult.sh); base64 olarak gömülür
+const yaziTipi = (f) => fs.readFileSync(path.join(kok, 'lib', f)).toString('base64');
 
 let html = oku('src/index.html');
 const stil = STILLER.map((f) => `/* ==== ${f} ==== */\n` + oku('src/' + f)).join('\n');
 const kutuphane = [
   '<!-- pdf-lib 1.17.1 (MIT) -->',
   `<script>${guvenliBetik(pdfLib)}</script>`,
+  '<!-- @pdf-lib/fontkit 1.1.1 (MIT) · DejaVu Sans 2.37 (Bitstream Vera / DejaVu lisansı), Türkçe alt küme -->',
+  `<script>${guvenliBetik(fontkit)}</script>`,
+  `<script>window.YAZITIPI_TR={ince:"${yaziTipi('DejaVuSans-TR.ttf')}",kalin:"${yaziTipi('DejaVuSans-Bold-TR.ttf')}"};</script>`,
   '<!-- pdf.js 4.10.38 (Apache-2.0): motor.js bu dizeleri Blob olarak yükler -->',
   `<script>window.PDFJS_KAYNAK=${jsDize(pdfjs)};window.PDFJS_ISCI=${jsDize(isci)};</script>`,
 ].join('\n');

@@ -3,7 +3,7 @@
 // hiç gelmez; tarayıcının içinde, bu bilgisayarda işlenir.
 // Sayfa için "önce ağ": internet varken her açılışta en yeni sürüm gelir (kendiliğinden güncellenir);
 // internet yoksa önbellekteki sürüm açılır.
-const SURUM = '5d3c7ee639';
+const SURUM = '42797a69d2';
 const ONBELLEK = 'evrak-masasi-' + SURUM;
 const DOSYALAR = ['./', './index.html', './manifest.webmanifest', './ikon-192.png', './ikon-512.png', './ikon-maskable-512.png', './apple-touch-icon.png'];
 

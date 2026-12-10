@@ -1,0 +1,158 @@
+/* ---- v0.6: Ofis Dokunuşları ---- */
+
+/* Başlangıç: sekiz görev kartı, iki sıra */
+.tasks{grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* Önizleme: sayfa + dokunuşlar (SVG) */
+.kson{position:relative;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 24px 10px;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.kssahne{position:relative;flex:none;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.18),0 8px 24px rgba(15,23,42,.10);user-select:none;touch-action:none}
+.kssahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kssahne .ksust{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.ksust text,.ksyazi text,.ksk svg text{font-family:EMDejaVu,"DejaVu Sans",Verdana,sans-serif;font-kerning:none;white-space:pre}
+.kstut{pointer-events:all;cursor:move}
+.kstut .kscer{fill:transparent;stroke:transparent}
+.kstut:hover .kscer,.kstut.sec .kscer{stroke:#0d9488}
+.kstut .ksboy{fill:#fff;stroke:#0d9488;cursor:nwse-resize;opacity:0}
+.kstut:hover .ksboy,.kstut.sec .ksboy{opacity:1}
+.kstut .ksdon{fill:#fff;stroke:#0d9488;cursor:grab}
+.kstut .kskol{stroke:#0d9488}
+.ksaciipucu{font-size:11.5px;margin-left:4px}
+.kssat input.kskisa.ksaci{width:64px}
+
+/* Alttaki sayfa şeridi */
+.ksserit{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:10px 14px 8px;border-top:1px solid var(--line);background:var(--panel);min-height:150px;box-sizing:border-box;scrollbar-width:thin}
+.kskart{flex:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted)}
+.kskart .ksk{position:relative;display:block;background:#fff;border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
+.kskart .ksk img,.kskart .ksk svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kskart .ksk .spin{position:absolute;left:50%;top:50%;margin:-8px;width:16px;height:16px;border-width:2px}
+.kskart small{font-size:11px;font-weight:600}
+.kskart.on .ksk{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.kskart.on small{color:var(--accent-ink)}
+
+/* Sağ panel */
+.ksbol>h3{justify-content:flex-start;gap:8px}
+.ksbol .ksbas{display:inline-flex;align-items:center;gap:6px}
+.ksbol .ksbas svg.i{width:15px;height:15px;color:var(--muted)}
+.ksbol:not(.acik)>h3{color:var(--muted)}
+.ksbol{border:1px solid var(--line);border-radius:12px;padding:10px 12px 4px;margin-bottom:12px}
+.ksbol.acik{border-color:var(--line-2)}
+.ksbol>h3{margin-bottom:6px}
+.ksic{padding-bottom:6px}
+.ksanahtar{position:relative;display:inline-block;width:30px;height:18px;flex:none;cursor:pointer}
+.ksanahtar input{position:absolute;opacity:0;width:0;height:0}
+.ksanahtar span{position:absolute;inset:0;border-radius:10px;background:var(--line-2);transition:.15s}
+.ksanahtar span::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.3);transition:.15s}
+.ksanahtar input:checked+span{background:var(--accent)}
+.ksanahtar input:checked+span::after{left:14px}
+.ksanahtar input:focus-visible+span{box-shadow:0 0 0 3px var(--accent-ring)}
+.kskit{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;max-height:260px;overflow:auto}
+.kskase{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0}
+.kskase svg,.kskase img{width:100%;height:46px;display:block;object-fit:contain}
+.kskase small{font-size:10.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.kskase:hover{border-color:var(--line-2)}
+.kskase.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.imzalar .kskase img{height:40px}
+.ksdug{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ksdug .btn.sm{height:28px;padding:0 9px;gap:5px}
+.ksdug .btn.sm svg.i{width:14px;height:14px}
+.ksdug .btn.sm.ikon{width:30px;padding:0}
+.ksdug .btn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.kssat{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.kssat .seg{flex:1}
+.kssat select.inp,.kssat input.inp{flex:1;min-width:0;height:30px}
+.kssat input.kskisa{flex:none;width:46px;padding:0 6px}
+.kssat input[type=range]{flex:1;accent-color:var(--accent)}
+.ksetk{font-size:12px;color:var(--ink-2);font-weight:600;min-width:44px;flex:none;white-space:nowrap}
+.ksetk.ksic3{min-width:0;margin-left:auto}
+.ksrenk{display:flex;gap:3px;flex-wrap:wrap;flex:1}
+.ksrenk button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 7px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--ink-2)}
+.ksrenk button i{width:11px;height:11px;border-radius:50%;display:block}
+.ksrenk button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.ksyer{display:grid;grid-template-columns:repeat(3,22px);gap:3px;padding:3px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2)}
+.ksyer button{width:22px;height:14px;border:0;border-radius:3px;background:var(--panel);cursor:pointer;padding:0;display:grid;place-items:center}
+.ksyer button i{width:8px;height:3px;border-radius:2px;background:var(--line-2)}
+.ksyer button.on{background:var(--accent)}
+.ksyer button.on i{background:#fff}
+.ksbol .check{padding:4px 0}
+.ksic2{margin-left:22px}
+.ksenot{margin-bottom:8px}
+.ksuy{margin-top:8px}
+.ksuyari{color:var(--danger);display:inline-flex;align-items:center;gap:5px}
+.ksuyari svg.i{width:14px;height:14px}
+.kssetler h3 small{font-weight:500}
+.kssetl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ksset{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);overflow:hidden}
+.ksset button{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:650;color:var(--ink-2);padding:5px 4px 5px 10px}
+.ksset button svg.i{width:13px;height:13px;color:var(--muted)}
+.ksset button.x{padding:5px 8px 5px 4px}
+.ksset button.x svg.i{width:11px;height:11px}
+.ksset.on{border-color:var(--accent);background:var(--accent-soft)}
+.ksset.on button{color:var(--accent-ink)}
+.ksset.on button svg.i{color:var(--accent)}
+.kssetler .lnk,.kskitap .lnk{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.kssetler .lnk svg.i{width:13px;height:13px}
+.kskitap .hint{font-size:11.5px}
+
+/* Kaşe tasarla penceresi */
+.kstas{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.kstason{position:sticky;top:0;display:flex;flex-direction:column;gap:8px}
+.kstaskag{min-height:230px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px;
+  background-image:radial-gradient(#e2e8f0 1px,transparent 1px);background-size:16px 16px}
+.kstaskag svg{max-width:100%;height:auto;display:block}
+.kstasform{max-height:calc(100vh - 220px);overflow:auto;padding-right:4px}
+.kstasform .field>label small{font-weight:500}
+.kssatirlar{display:flex;flex-direction:column;gap:5px}
+.kssatir{display:flex;gap:4px;align-items:center}
+.kssatir .inp{height:30px}
+.kssatir .inp.num{width:58px;flex:none;padding:0 6px}
+.kssatir .tb.icon{width:26px;height:28px;flex:none}
+.kssatir .tb.icon svg.i{width:14px;height:14px}
+.kssatir .tb.on{background:var(--accent-soft);color:var(--accent-ink)}
+.kssat2{display:grid;grid-template-columns:1fr auto;gap:12px}
+.kssat2>div{display:flex;flex-direction:column;gap:5px}
+.kssat2 label{font-size:12px;font-weight:600;color:var(--ink-2)}
+.kslogo{height:34px;max-width:90px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;padding:2px}
+.kstasform .lnk{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:12px}
+.kstasform .lnk svg.i{width:13px;height:13px}
+
+/* İmza pencereleri */
+.ksimzaon{display:grid;place-items:center;min-height:140px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;padding:12px;
+  background-color:#fff;background-image:linear-gradient(45deg,#f1f5f9 25%,transparent 25%,transparent 75%,#f1f5f9 75%),linear-gradient(45deg,#f1f5f9 25%,transparent 25%,transparent 75%,#f1f5f9 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.ksimzaon img{max-width:100%;max-height:180px;display:block}
+.ksciz{position:relative;width:640px;max-width:100%;border:1px solid var(--line-2);border-radius:10px;background:#fff;overflow:hidden}
+.ksciz canvas{display:block;touch-action:none;cursor:crosshair;max-width:100%}
+.ksciz .kscizgi{position:absolute;left:24px;right:24px;bottom:52px;border-bottom:1px dashed #cbd5e1;pointer-events:none}
+/* Panelde renk satırı tek satır: seçili olmayan renkler yalnız nokta (adı ipucunda) */
+.kssat .ksrenk{flex-wrap:nowrap;min-width:0}
+.modal .ksrenk{flex:none;flex-wrap:nowrap} /* pencerelerde renkler hep yan yana */
+.kssat .ksrenk button:not(.on){width:28px;padding:0;justify-content:center}
+.kssat .ksrenk button:not(.on) span{display:none}
+/* Yazı kaşesinin kartında ad yazılmaz (kaşenin kendisi aynı yazı); kaşe kartı ortalar */
+.kskase:not(:has(small)){justify-content:center;padding:8px 6px}
+.kskase:not(:has(small)) svg{height:52px}
+.ksset.degisti{border-style:dashed;border-color:var(--accent)}
+.kssetgun{display:flex;align-items:center;gap:6px;margin:-2px 0 8px;padding:3px 3px 3px 8px;border-radius:7px;background:var(--accent-soft);font-size:11.5px;line-height:1.2;color:var(--accent-ink)}
+.kssetgun svg.i{width:12px;height:12px;flex:none}
+.kssetgun span{flex:1;min-width:0}
+.kssetgun .btn{flex:none;height:22px;min-height:0;padding:0 9px;font-size:11.5px;border-radius:5px}
+/* Seçili set: dolu vurgu rengi, beyaz yazı; değişmiş set: kesik çizgili, açık zemin */
+.ksset.on{background:var(--accent);border-color:var(--accent);box-shadow:0 1px 3px rgba(13,148,136,.35)}
+.ksset.on button,.ksset.on button svg.i{color:#fff}
+.ksset.on button:first-child{font-weight:750}
+.ksset.degisti{background:var(--accent-soft)}
+.ksset.degisti button{color:var(--accent-ink)}
+/* Kaşe ve yazı kaşesi düğmeleri: tek satır; "Yeni" solda, düzenle · kopyala · sil simge olarak sağda */
+.ksdug.kstek{flex-wrap:nowrap;gap:4px;align-items:center}
+.ksdug.kstek .ksbosluk{flex:1}
+.ksdug.kstek .btn.sm{height:26px}
+.ksdug.kstek .btn.sm.ikon{width:28px}
+:root[data-theme="dark"] .ksrenk button i{box-shadow:0 0 0 1px rgba(255,255,255,.35)} /* koyu temada siyah nokta da seçilebilsin */
+/* İmza bölümünde "Sayfalar" ayarı imzanın sayfasını daraltınca çıkan not */
+.ksgrup{display:flex;align-items:baseline;gap:8px;margin:18px 2px 8px;font-size:12.5px;font-weight:700;color:var(--text,inherit);letter-spacing:.01em}
+.ksgrup small{font-weight:400;color:var(--muted);font-size:11.5px}
+.ksdug.ksfhazir{flex-wrap:nowrap;gap:4px}
+.ksdug.ksfhazir .btn.sm{flex:1 1 0;min-width:0;height:26px;padding:0 4px;font-size:11.5px;letter-spacing:.02em;justify-content:center}
+#ksAlt .meta{gap:12px;align-items:flex-start}
+#ksAlt .meta span{min-width:0;line-height:1.4}
+#ksAlt .meta b.num{flex:none;white-space:nowrap;line-height:1.4}
