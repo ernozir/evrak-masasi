@@ -1,3 +1,5 @@
+<img src="src/pwa/ikon.svg" alt="Evrak Masası logosu" width="112" align="right">
+
 # Evrak Masası
 
 Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden** PDF görüntüleme, işaretleme, sayfa düzenleme, birleştirme, bölme ve fiş fotoğraflarından PDF yapma aracı.
@@ -88,6 +90,10 @@ Mali müşavirlik, avukatlık ve benzeri ofisler için **internete yüklemeden**
 | **Son çalışılan dosyalar** (0.3) | Başlangıç ekranında son açılan dosya ve klasörler. **Varsayılan kapalıdır**, Ayarlar'dan açılır. Yalnızca dosya adı ve erişim izni bu bilgisayarda, tarayıcının deposunda tutulur; dosyanın içeriği saklanmaz. Açarken tarayıcı bir kez izin sorar. |
 
 Döndürme sayfayı yeniden çizmez, yalnızca yönünü değiştirir: yazı seçilebilir kalır, kalite düşmez. Silinen sayfaların verisi dosyadan da atılır.
+
+#### 0.5.2: yeni logo
+
+Evrak Masası'nın simgesi yenilendi: lacivert zemin üzerinde evrak yığını ve turkuaz onay rozeti. Yeni simge program başlığında, tarayıcı sekmesinde ve uygulama olarak yüklenen programda (Masaüstü, Başlat menüsü, Dock, telefon ana ekranı) görünür. Daha önce yüklediyseniz yeni simge programın bir sonraki açılışında gelir; bazı sistemlerde birkaç dakika sürebilir. Programın çalışmasında değişiklik yoktur.
 
 #### 0.5'teki düzeltmeler
 
@@ -237,7 +243,11 @@ node derle.js        # src/ + lib/ → dist/Evrak-Masasi.html (tek dosya) ve doc
 ```
 
 - `docs/`: GitHub Pages'te yayınlanan sürüm. `index.html` + `manifest.webmanifest` (ad, simgeler, PDF ile açma) + `sw.js` (çevrimdışı çalışma; yalnızca programın kendi dosyalarını önbelleğe alır). GitHub'da **Settings → Pages → Branch: main, /docs** seçilir.
-- `src/pwa/`: uygulama bilgileri, çevrimdışı betik ve simgeler (`araclar/ikon-uret.js` ile `ikon.svg`'den üretilir).
+- `src/pwa/`: uygulama bilgileri, çevrimdışı betik ve simgeler. Logo `araclar/logo.js` ile üç SVG olarak üretilir: `ikon.svg` (büyük simge, macOS ızgarası), `ikon-kucuk.svg` (sekme simgesi ve program başlığındaki logo; küçük boyda okunsun diye sade) ve `ikon-tam.svg` (iOS ve Android köşeleri kendisi kestiği için tam kare). PNG simgeleri `araclar/ikon-uret.js` bu dosyalardan üretir:
+
+  ```bash
+  node araclar/logo.js && CHR=<Chrome for Testing> PW=<playwright-core> node araclar/ikon-uret.js && node derle.js
+  ```
 
 - `src/` kaynak dosyalar (ayrı ayrı okunabilsin diye), `lib/` kütüphaneler, `derle.js` hepsini tek dosyada birleştirir.
 - Program çift tıklanarak (`file://`) açıldığı için pdf.js özel bir yolla yüklenir; ayrıntı `src/js/motor.js` başında.
